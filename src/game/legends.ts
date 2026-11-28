@@ -29,7 +29,7 @@ export const LEGENDS: PlayerSticker[] = (
       id: 'maradona', name: 'Diego Maradona', number: 10, flag: '🇦🇷', country: 'Argentina', shirt: '#75aadb', numberColor: '#0b2a5b',
       facts: {
         position: 'Anfallare', club: 'Boca Juniors', retired: 1997, born: 1960, birthplace: 'Lanús', caps: 91, goals: 34,
-        funFact: 'I VM 1986 dribblade Maradona förbi fem spelare och gjorde "århundradets mål".',
+        funFact: 'I VM 1986 dribblade Maradona förbi fyra engelska spelare och målvakten – "århundradets mål".',
       },
     },
     {
@@ -99,7 +99,7 @@ export const LEGENDS: PlayerSticker[] = (
       id: 'beckham', name: 'David Beckham', number: 7, flag: '🏴󠁧󠁢󠁥󠁮󠁧󠁿', country: 'England', shirt: '#ffffff', numberColor: '#0b1f4b',
       facts: {
         position: 'Mittfältare', club: 'Paris Saint-Germain', retired: 2013, born: 1975, birthplace: 'London', caps: 115, goals: 17,
-        funFact: 'Beckham var känd för frisparkar som svängde i luften. Nu äger han Inter Miami, där Messi spelar.',
+        funFact: 'Beckham var känd för frisparkar som svängde i luften. Nu är han delägare i Inter Miami, där Messi spelar.',
       },
     },
     {
@@ -110,7 +110,7 @@ export const LEGENDS: PlayerSticker[] = (
       },
     },
     {
-      id: 'larsson', name: 'Henrik Larsson', number: 7, ...SWEDEN,
+      id: 'larsson', name: 'Henrik Larsson', number: 11, ...SWEDEN,
       facts: {
         position: 'Anfallare', club: 'Helsingborgs IF', retired: 2009, born: 1971, birthplace: 'Helsingborg', caps: 106, goals: 37,
         funFact: 'Henrik var en legend i skotska Celtic och vann Champions League med Barcelona 2006.',
@@ -126,7 +126,7 @@ export const LEGENDS: PlayerSticker[] = (
     {
       id: 'ravelli', name: 'Thomas Ravelli', number: 1, ...SWEDEN,
       facts: {
-        position: 'Målvakt', club: 'Tampa Bay Mutiny', retired: 1999, born: 1959, birthplace: 'Vimmerby', caps: 143,
+        position: 'Målvakt', club: 'Östers IF', retired: 1999, born: 1959, birthplace: 'Vimmerby', caps: 143,
         funFact: 'Ravelli räddade två straffar mot Rumänien i VM 1994 och tog Sverige till semifinal!',
       },
     },
@@ -134,7 +134,7 @@ export const LEGENDS: PlayerSticker[] = (
     {
       id: 'marta', name: 'Marta', number: 10, ...BRAZIL,
       facts: {
-        position: 'Anfallare', club: 'Orlando Pride', born: 1986, birthplace: 'Dois Riachos', caps: 204, goals: 119,
+        position: 'Anfallare', club: 'Orlando Pride', born: 1986, birthplace: 'Dois Riachos', caps: 214, goals: 122,
         funFact: 'Marta har spelat i Umeå och har gjort flest VM-mål av alla: 17 stycken!',
       },
     },
@@ -183,7 +183,7 @@ export const LEGENDS: PlayerSticker[] = (
     {
       id: 'lindahl', name: 'Hedvig Lindahl', number: 1, ...SWEDEN,
       facts: {
-        position: 'Målvakt', club: 'Djurgården', retired: 2022, born: 1983, birthplace: 'Katrineholm', caps: 185,
+        position: 'Målvakt', club: 'Eskilstuna United', retired: 2024, born: 1983, birthplace: 'Katrineholm', caps: 189,
         funFact: 'Hedvig Lindahl tog OS-silver med Sverige två gånger, 2016 och 2021.',
       },
     },
