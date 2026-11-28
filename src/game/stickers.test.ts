@@ -1,10 +1,89 @@
 import { describe, expect, it } from 'vitest'
-import { ALL_STICKERS, PLAYERS, shirtLabel, STATS_DATE } from './stickers'
+import {
+  ALBUMS,
+  ALL_STICKERS,
+  albumProgress,
+  albumStickers,
+  currentAlbum,
+  pickSticker,
+  PLAYERS,
+  shirtLabel,
+  STATS_DATE,
+  type Album,
+  type EmojiSticker,
+} from './stickers'
 
 describe('klistermärken', () => {
   it('alla har olika id', () => {
     const ids = ALL_STICKERS.map((s) => s.id)
     expect(new Set(ids).size).toBe(ids.length)
+  })
+})
+
+describe('album', () => {
+  it('numreras 1, 2, 3 … i ordning', () => {
+    expect(ALBUMS.map((a) => a.number)).toEqual(ALBUMS.map((_, i) => i + 1))
+  })
+
+  it.each(ALBUMS)('album $number har bara sektioner med innehåll och olika rubriker', (a) => {
+    expect(a.sections.every((s) => s.stickers.length > 0)).toBe(true)
+    expect(new Set(a.sections.map((s) => s.title)).size).toBe(a.sections.length)
+  })
+})
+
+describe('upplåsning och utdelning', () => {
+  const emoji = (id: string): EmojiSticker => ({ kind: 'emoji', id, emoji: id })
+  // Två små påhittade album, så att testerna inte beror på vad som finns i spelet just nu.
+  const albums: Album[] = [
+    { number: 1, sections: [{ title: 'a', stickers: [emoji('a1'), emoji('a2')] }, { title: 'b', stickers: [emoji('b1')] }] },
+    { number: 2, sections: [{ title: 'c', stickers: [emoji('c1'), emoji('c2')] }] },
+  ]
+  const unlocked = (collected: string[]) => albumProgress(collected, albums).map((p) => p.unlocked)
+
+  it('album 2 är låst tills album 1 är fullt', () => {
+    expect(unlocked([])).toEqual([true, false])
+    expect(unlocked(['a1', 'a2'])).toEqual([true, false])
+    expect(unlocked(['a1', 'a2', 'b1'])).toEqual([true, true])
+  })
+
+  it('ett upplåst album förblir upplåst även om album 1 får en ny lucka', () => {
+    // T.ex. om någon lägger till en spelare i album 1 efteråt – c1 finns redan i album 2.
+    expect(unlocked(['a1', 'b1', 'c1'])).toEqual([true, true])
+  })
+
+  it('räknar varje klistermärke en gång och struntar i borttagna', () => {
+    const [first] = albumProgress(['a1', 'a1', 'borttagen'], albums)
+    expect(first).toMatchObject({ owned: 1, total: 3, complete: false })
+  })
+
+  it('albumet man håller på med är det senaste upplåsta', () => {
+    expect(currentAlbum(albumProgress(['a1'], albums)).album.number).toBe(1)
+    expect(currentAlbum(albumProgress(['a1', 'a2', 'b1'], albums)).album.number).toBe(2)
+  })
+
+  it('delar bara ut nya klistermärken ur upplåsta album', () => {
+    for (let i = 0; i < 200; i++) {
+      expect(pickSticker(['a1'], albums)?.id).toMatch(/^(a2|b1)$/)
+      expect(pickSticker(['a1', 'a2', 'b1', 'c1'], albums)?.id).toBe('c2')
+    }
+  })
+
+  it('varje sektion med något kvar är lika trolig', () => {
+    // Sektion a har två kvar och b ett – ändå ska b komma ungefär hälften av gångerna.
+    let b = 0
+    const rounds = 4000
+    for (let i = 0; i < rounds; i++) if (pickSticker([], albums)?.id === 'b1') b++
+    expect(b / rounds).toBeGreaterThan(0.45)
+    expect(b / rounds).toBeLessThan(0.55)
+  })
+
+  it('ger inget alls när allt är samlat', () => {
+    expect(pickSticker(['a1', 'a2', 'b1', 'c1', 'c2'], albums)).toBeNull()
+    expect(pickSticker(ALL_STICKERS.map((s) => s.id))).toBeNull()
+  })
+
+  it('i spelet: alla album tillsammans är alla klistermärken', () => {
+    expect(ALBUMS.flatMap(albumStickers)).toEqual(ALL_STICKERS)
   })
 })
 

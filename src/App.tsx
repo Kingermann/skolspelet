@@ -51,7 +51,7 @@ export default function App() {
   const [category, setCategory] = useState<Category<unknown>>(CATEGORIES[0])
   const [settings, setSettings] = useState<unknown>(null)
   const [playId, setPlayId] = useState(0)
-  const [result, setResult] = useState<{ firstTryCorrect: number; total: number; sticker: Sticker; practiceMore?: string[] } | null>(
+  const [result, setResult] = useState<{ firstTryCorrect: number; total: number; sticker: Sticker | null; practiceMore?: string[] } | null>(
     null,
   )
   const [albumBack, setAlbumBack] = useState<Screen>('start')
@@ -108,7 +108,7 @@ export default function App() {
     const sticker = pickSticker(profile?.album ?? [])
     if (profile) {
       const key = summary?.saveBest === false ? null : resultKey(category.id, settings as object)
-      updateProfile(profile.id, (p) => recordRound(p, key, starsFor(firstTryCorrect, total), sticker.id))
+      updateProfile(profile.id, (p) => recordRound(p, key, starsFor(firstTryCorrect, total), sticker ? [sticker.id] : []))
     }
     setResult({ firstTryCorrect, total, sticker, practiceMore: summary?.practiceMore })
     setScreen('result')

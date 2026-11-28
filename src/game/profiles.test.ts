@@ -39,7 +39,7 @@ const ella = { ...newProfile('Ella', '🦊'), id: 'ella' }
 describe('sparad data', () => {
   it('sparas och läses tillbaka likadant', () => {
     fakeStorage()
-    const data: SavedData = { version: 1, profiles: [recordRound(ella, 'matte:grade=3,level=medel,op=+', 2, 'messi')] }
+    const data: SavedData = { version: 1, profiles: [recordRound(ella, 'matte:grade=3,level=medel,op=+', 2, ['messi'])] }
     saveData(data)
     expect(loadData()).toEqual(data)
   })
@@ -184,19 +184,25 @@ describe('resultat', () => {
   })
 
   it('klistermärket hamnar i albumet och bästa resultat höjs bara om det blev bättre', () => {
-    let p = recordRound(ella, 'k', 2, 'messi')
+    let p = recordRound(ella, 'k', 2, ['messi'])
     expect(p.best.k).toBe(2)
-    p = recordRound(p, 'k', 1, 'messi')
+    p = recordRound(p, 'k', 1, ['messi'])
     expect(p.best.k).toBe(2)
-    p = recordRound(p, 'k', 3, '🐶')
+    p = recordRound(p, 'k', 3, ['🐶'])
     expect(p.best.k).toBe(3)
     expect(p.album).toEqual(['messi', 'messi', '🐶'])
     expect(ella.album).toEqual([])
   })
 
   it('läxrundor (utan nyckel) ger klistermärke men sparar inget bästa resultat', () => {
-    const p = recordRound(ella, null, 3, 'messi')
+    const p = recordRound(ella, null, 3, ['messi'])
     expect(p.album).toEqual(['messi'])
     expect(p.best).toEqual({})
+  })
+
+  it('när allt är samlat blir det inget klistermärke, men bästa resultat sparas ändå', () => {
+    const p = recordRound(ella, 'k', 3, [])
+    expect(p.album).toEqual([])
+    expect(p.best.k).toBe(3)
   })
 })

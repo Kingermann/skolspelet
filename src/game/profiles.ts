@@ -212,15 +212,16 @@ export function resultKey(categoryId: string, settings: object): string {
 }
 
 /**
- * En spelad runda: klistermärket hamnar i albumet och bästa resultat höjs om det blev bättre.
+ * En spelad runda: klistermärkena hamnar i albumet och bästa resultat höjs om det blev bättre.
+ * Oftast ett klistermärke, inget när man har samlat allt.
  * `key` null = spara inget bästa resultat (t.ex. läxglosor, där listan byts varje vecka).
  */
-export function recordRound(profile: Profile, key: string | null, stars: Stars, stickerId: string): Profile {
+export function recordRound(profile: Profile, key: string | null, stars: Stars, stickerIds: string[]): Profile {
   const best = key === null ? undefined : profile.best[key]
   const keep = key === null || (best !== undefined && best >= stars)
   return {
     ...profile,
-    album: [...profile.album, stickerId],
+    album: [...profile.album, ...stickerIds],
     best: keep ? profile.best : { ...profile.best, [key]: stars },
   }
 }

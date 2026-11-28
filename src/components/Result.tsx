@@ -11,7 +11,8 @@ const TITLES = { 1: 'Bra kämpat! 💪', 2: 'Bra jobbat! 😊', 3: 'Fantastiskt!
 interface Props {
   firstTryCorrect: number
   total: number
-  sticker: Sticker
+  /** Rundans klistermärke – `null` när man redan har samlat allt som finns. */
+  sticker: Sticker | null
   /** Det man missade och bör öva mer på (t.ex. läxglosor). */
   practiceMore?: string[]
   onAgain: () => void
@@ -21,16 +22,17 @@ interface Props {
 
 export function Result({ firstTryCorrect, total, sticker, practiceMore, onAgain, onHome, onAlbum }: Props) {
   const stars = starsFor(firstTryCorrect, total)
+  const hasSticker = sticker !== null
 
   useEffect(() => {
     sounds.fanfare()
     const stopFireworks = celebrateRound(stars)
-    const t = setTimeout(sounds.sticker, 1600)
+    const t = hasSticker ? setTimeout(sounds.sticker, 1600) : undefined
     return () => {
       clearTimeout(t)
       stopFireworks()
     }
-  }, [stars])
+  }, [stars, hasSticker])
 
   return (
     <div className="screen">
@@ -57,14 +59,23 @@ export function Result({ firstTryCorrect, total, sticker, practiceMore, onAgain,
             </ul>
           </div>
         )}
-        <div className="new-sticker">
-          <span className="new-sticker-label">
-            {sticker.kind === 'player' ? 'Nytt fotbollskort! ⚽' : 'Nytt klistermärke!'}
-          </span>
-          <button className={`new-sticker-btn new-sticker-${sticker.kind}`} onClick={onAlbum} aria-label="Visa albumet">
-            <StickerView sticker={sticker} />
+        {sticker ? (
+          <div className="new-sticker">
+            <span className="new-sticker-label">
+              {sticker.kind === 'player' ? 'Nytt fotbollskort! ⚽' : 'Nytt klistermärke!'}
+            </span>
+            <button className={`new-sticker-btn new-sticker-${sticker.kind}`} onClick={onAlbum} aria-label="Visa albumet">
+              <StickerView sticker={sticker} />
+            </button>
+          </div>
+        ) : (
+          <button className="new-sticker all-collected" onClick={onAlbum} aria-label="Visa albumet">
+            <span className="all-collected-trophy" aria-hidden>
+              🏆
+            </span>
+            <span className="new-sticker-label">Du har samlat alla klistermärken som finns!</span>
           </button>
-        </div>
+        )}
         <button className="big-btn primary" onClick={onAgain}>
           Spela igen 🔁
         </button>

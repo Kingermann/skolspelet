@@ -142,6 +142,7 @@ button:disabled {
 
 .badge {
   display: inline-block;
+  white-space: nowrap;
   min-width: 32px;
   margin-left: 6px;
   padding: 2px 8px;
@@ -673,6 +674,65 @@ button:disabled {
   padding: 0 6px;
   font-size: 13px;
   font-weight: 700;
+}
+
+/* Flikar: ett album per flik. */
+.album-tabs {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 2px 2px 6px;
+}
+
+.album-tab {
+  flex: 1 0 auto;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.45);
+  font-size: 17px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.album-tab.active {
+  background: white;
+  box-shadow: 0 3px 0 rgba(43, 34, 80, 0.15);
+}
+
+/* Ett album som inte är upplåst än: hänglås och bleka luckor. */
+.album-locked-note {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.75);
+  font-size: 17px;
+}
+
+.album-locked-note p {
+  margin: 0;
+}
+
+.album-lock {
+  font-size: 40px;
+}
+
+.album-locked {
+  opacity: 0.55;
+}
+
+/* Resultatskärmen när man redan har samlat allt. */
+.all-collected {
+  gap: 4px;
+  padding: 12px 18px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.75);
+}
+
+.all-collected-trophy {
+  font-size: 64px;
+  line-height: 1;
 }
 
 /* ---------- Animationer ---------- */

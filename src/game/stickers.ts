@@ -233,19 +233,95 @@ const EMOJIS = [
 
 export const EMOJI_STICKERS: EmojiSticker[] = EMOJIS.map((emoji) => ({ kind: 'emoji', id: emoji, emoji }))
 
-export const ALL_STICKERS: Sticker[] = [...PLAYERS, ...EMOJI_STICKERS]
+// ---------- Album ----------
+
+/**
+ * En sektion i ett album, t.ex. alla fotbollskort. När man får ett nytt klistermärke är varje
+ * sektion som har något kvar att hämta lika trolig – två sektioner = hälften var, tre = en tredjedel.
+ */
+export interface AlbumSection {
+  title: string
+  stickers: Sticker[]
+}
+
+export interface Album {
+  number: number
+  sections: AlbumSection[]
+}
+
+/**
+ * Alla album i ordning. Album 2 låses upp när album 1 är fullt, album 3 när album 2 är fullt osv.
+ *
+ * Lägg nya klistermärken i det senaste albumet (eller i ett nytt album) – inte i ett album som
+ * barnen redan har fyllt, då får det plötsligt en tom lucka igen och pokalen försvinner.
+ * Ett album som väl är upplåst förblir upplåst (man har ju redan klistermärken i det).
+ */
+export const ALBUMS: Album[] = [
+  {
+    number: 1,
+    sections: [
+      { title: '⚽ Fotbollsstjärnor', stickers: PLAYERS },
+      { title: '🐶 Djur, mat och rymden', stickers: EMOJI_STICKERS },
+    ],
+  },
+]
+
+export const albumStickers = (album: Album): Sticker[] => album.sections.flatMap((s) => s.stickers)
+
+export const ALL_STICKERS: Sticker[] = ALBUMS.flatMap(albumStickers)
 
 export function stickerById(id: string): Sticker | undefined {
   return ALL_STICKERS.find((s) => s.id === id)
 }
 
+export interface AlbumProgress {
+  album: Album
+  /** Antal olika klistermärken man har i albumet (dubbletter räknas en gång). */
+  owned: number
+  total: number
+  unlocked: boolean
+  complete: boolean
+}
+
 /**
- * Slumpa ett klistermärke – helst ett man inte redan har.
- * Hälften av gångerna blir det en fotbollsspelare (så länge det finns nya kvar).
+ * Hur långt man har kommit i varje album. Räknas fram ur profilens sparade klistermärken,
+ * så inget nytt behöver sparas. Id:n som inte finns i spelet längre räknas inte.
  */
-export function pickSticker(album: string[]): Sticker {
-  const missing = (list: Sticker[]) => list.filter((s) => !album.includes(s.id))
-  const groups = [missing(PLAYERS), missing(EMOJI_STICKERS)].filter((g) => g.length > 0)
-  const pool = groups.length > 0 ? groups[Math.floor(Math.random() * groups.length)] : ALL_STICKERS
+export function albumProgress(collected: readonly string[], albums: Album[] = ALBUMS): AlbumProgress[] {
+  const have = new Set(collected)
+  const result: AlbumProgress[] = []
+  for (const album of albums) {
+    const stickers = albumStickers(album)
+    const owned = stickers.filter((s) => have.has(s.id)).length
+    const previous = result.at(-1)
+    result.push({
+      album,
+      owned,
+      total: stickers.length,
+      unlocked: !previous || previous.complete || owned > 0,
+      complete: owned === stickers.length,
+    })
+  }
+  return result
+}
+
+/** Albumet man håller på med just nu: det senaste som är upplåst. */
+export function currentAlbum(progress: AlbumProgress[]): AlbumProgress {
+  return progress.findLast((p) => p.unlocked) ?? progress[0]
+}
+
+/**
+ * Slumpa ett nytt klistermärke ur de upplåsta albumen – aldrig ett man redan har.
+ * Varje sektion med något kvar är lika trolig (se `AlbumSection`).
+ * `null` när man har samlat precis allt som finns i spelet.
+ */
+export function pickSticker(collected: readonly string[], albums: Album[] = ALBUMS): Sticker | null {
+  const have = new Set(collected)
+  const groups = albumProgress(collected, albums)
+    .filter((p) => p.unlocked)
+    .flatMap((p) => p.album.sections.map((s) => s.stickers.filter((st) => !have.has(st.id))))
+    .filter((g) => g.length > 0)
+  if (groups.length === 0) return null
+  const pool = groups[Math.floor(Math.random() * groups.length)]
   return pool[Math.floor(Math.random() * pool.length)]
 }
