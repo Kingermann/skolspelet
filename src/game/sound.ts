@@ -100,4 +100,33 @@ export const sounds = {
     tone(1568, 0, 0.08)
     tone(2093, 0.08, 0.18)
   },
+  /**
+   * Ett helt album klart! Egen, längre fanfar som bara spelas då: trumvirvel, en segermelodi
+   * och ett stort ackord, och sedan en lång applåd från en stor publik.
+   */
+  albumComplete: () => {
+    for (let i = 0; i < 12; i++) tone(180 + i * 4, i * 0.06, 0.05, 'square', 0.04)
+    const melody: [number, number, number][] = [
+      [523, 0.8, 0.14],
+      [523, 0.95, 0.14],
+      [523, 1.1, 0.14],
+      [659, 1.25, 0.45],
+      [587, 1.75, 0.14],
+      [659, 1.9, 0.14],
+      [784, 2.05, 0.7],
+    ]
+    for (const [f, t, d] of melody) tone(f, t, d, 'triangle', 0.2)
+    ;[523, 659, 784, 1047, 1319].forEach((f) => tone(f, 2.8, 1.6, 'triangle', 0.07))
+    setTimeout(() => applause(4.5, 34), 2600)
+  },
+  /** Startpaketet rivs upp: ett "swoosh" uppåt. */
+  packOpen: () => {
+    tone(300, 0, 0.35, 'sawtooth', 0.05, 1600)
+    tone(1200, 0.3, 0.25, 'sine', 0.08, 2400)
+  },
+  /** Ett nytt kort vänds fram: glittrigt arpeggio. */
+  cardReveal: () => {
+    ;[1047, 1319, 1568, 2093].forEach((f, i) => tone(f, i * 0.07, 0.2, 'sine', 0.1))
+    applause(1.6, 12)
+  },
 }

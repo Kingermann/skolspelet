@@ -19,7 +19,7 @@ import {
   type SavedData,
 } from './game/profiles'
 import { setSoundEnabled, sounds } from './game/sound'
-import { pickSticker, type Sticker } from './game/stickers'
+import { roundRewards, type RoundRewards } from './game/stickers'
 
 type Screen =
   | 'start'
@@ -51,9 +51,7 @@ export default function App() {
   const [category, setCategory] = useState<Category<unknown>>(CATEGORIES[0])
   const [settings, setSettings] = useState<unknown>(null)
   const [playId, setPlayId] = useState(0)
-  const [result, setResult] = useState<{ firstTryCorrect: number; total: number; sticker: Sticker | null; practiceMore?: string[] } | null>(
-    null,
-  )
+  const [result, setResult] = useState<({ firstTryCorrect: number; total: number; practiceMore?: string[] } & RoundRewards) | null>(null)
   const [albumBack, setAlbumBack] = useState<Screen>('start')
   // Ljudet innan någon profil är vald (t.ex. på "Vem spelar?").
   const [soundWithoutProfile, setSoundWithoutProfile] = useState(true)
@@ -105,12 +103,14 @@ export default function App() {
   }
 
   function finish(firstTryCorrect: number, total: number, summary?: RoundSummary) {
-    const sticker = pickSticker(profile?.album ?? [])
+    // Klistermärket – och ett startpaket om albumet blev fullt.
+    const rewards = roundRewards(profile?.album ?? [])
+    const stickerIds = [...(rewards.sticker ? [rewards.sticker.id] : []), ...(rewards.unlock?.pack ?? []).map((s) => s.id)]
     if (profile) {
       const key = summary?.saveBest === false ? null : resultKey(category.id, settings as object)
-      updateProfile(profile.id, (p) => recordRound(p, key, starsFor(firstTryCorrect, total), sticker ? [sticker.id] : []))
+      updateProfile(profile.id, (p) => recordRound(p, key, starsFor(firstTryCorrect, total), stickerIds))
     }
-    setResult({ firstTryCorrect, total, sticker, practiceMore: summary?.practiceMore })
+    setResult({ firstTryCorrect, total, ...rewards, practiceMore: summary?.practiceMore })
     setScreen('result')
   }
 
@@ -199,12 +199,21 @@ export default function App() {
           {shown === 'result' && result && (
             <Result
               {...result}
+              name={profile?.name ?? ''}
               onAgain={() => play(settings)}
               onHome={() => setScreen('start')}
               onAlbum={() => openAlbum('result')}
             />
           )}
-          {shown === 'album' && profile && <AlbumScreen album={profile.album} onBack={() => setScreen(albumBack)} />}
+          {shown === 'album' && profile && (
+            <AlbumScreen
+              album={profile.album}
+              name={profile.name}
+              onBack={() => setScreen(albumBack)}
+              // Bara i dev-läget: knappar för att fylla albumet och prova upplåsningsfesten.
+              onDevSetAlbum={import.meta.env.DEV ? (album) => updateProfile(profile.id, (p) => ({ ...p, album })) : undefined}
+            />
+          )}
         </main>
       </GameSettingsContext.Provider>
     </SoundContext.Provider>

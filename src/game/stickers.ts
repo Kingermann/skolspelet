@@ -8,6 +8,7 @@
 
 import { ANIMALS_2, type AnimalSticker } from './animals'
 import { LEGENDS } from './legends'
+import { randomOf, shuffle } from './random'
 
 export interface EmojiSticker {
   kind: 'emoji'
@@ -334,6 +335,11 @@ export function albumProgress(collected: readonly string[], albums: Album[] = AL
   return result
 }
 
+/** En pokal per fullt album – visas bredvid namnet. */
+export function trophies(collected: readonly string[]): string {
+  return '🏆'.repeat(albumProgress(collected).filter((p) => p.complete).length)
+}
+
 /** Albumet man håller på med just nu: det senaste som är upplåst. */
 export function currentAlbum(progress: AlbumProgress[]): AlbumProgress {
   return progress.findLast((p) => p.unlocked) ?? progress[0]
@@ -353,4 +359,65 @@ export function pickSticker(collected: readonly string[], albums: Album[] = ALBU
   if (groups.length === 0) return null
   const pool = groups[Math.floor(Math.random() * groups.length)]
   return pool[Math.floor(Math.random() * pool.length)]
+}
+
+/**
+ * Ett album som är upplåst men där man inte har något än – dags att fira och dela ut ett startpaket!
+ * (Händer när det sista klistermärket i albumet före kommer, eller för den som redan hade
+ * ett fullt album innan nästa album fanns i spelet.)
+ */
+export function freshlyUnlocked(collected: readonly string[], albums: Album[] = ALBUMS): AlbumProgress | undefined {
+  return albumProgress(collected, albums).find((p, i) => i > 0 && p.unlocked && p.owned === 0)
+}
+
+/** Hur många kort startpaketet har när ett nytt album låses upp. */
+export const STARTER_PACK_SIZE = 3
+
+/**
+ * Startpaketet: kort ur det nya albumet, helst ett ur varje sektion med kort (legend, djur …).
+ * Emojis kommer bara med om albumet inte har tillräckligt med kort.
+ */
+export function starterPack(collected: readonly string[], album: Album, size = STARTER_PACK_SIZE): Sticker[] {
+  const have = new Set(collected)
+  const missing = (s: AlbumSection) => s.stickers.filter((st) => !have.has(st.id))
+  const cardSections = album.sections.filter((s) => s.stickers.some((st) => st.kind !== 'emoji'))
+  const pack: Sticker[] = []
+  const take = (sections: AlbumSection[]) => {
+    const left = sections.map((s) => missing(s).filter((st) => !pack.includes(st))).filter((g) => g.length > 0)
+    if (left.length === 0) return false
+    pack.push(randomOf(randomOf(left)))
+    return true
+  }
+  // Först ett kort ur varje kortsektion, i slumpad ordning …
+  for (const section of shuffle(cardSections)) {
+    if (pack.length < size) take([section])
+  }
+  // … sedan fler kort, och emojis bara om korten tar slut.
+  while (pack.length < size) {
+    if (!take(cardSections) && !take(album.sections)) break
+  }
+  return pack
+}
+
+export interface RoundRewards {
+  /** Rundans vanliga klistermärke (null om allt är samlat, eller om det är dags att fira). */
+  sticker: Sticker | null
+  /** Ett album blev fullt och nästa låstes upp: firas med en helskärmsfest och ett startpaket. */
+  unlock: { completed: number; next: number; pack: Sticker[] } | null
+}
+
+/**
+ * Vad man får efter en runda: ett klistermärke, och om albumet blev fullt även ett startpaket
+ * ur nästa album. Har man redan ett fullt album när ett nytt kommer till spelet, blir det fest direkt.
+ */
+export function roundRewards(collected: readonly string[], albums: Album[] = ALBUMS): RoundRewards {
+  const waiting = freshlyUnlocked(collected, albums)
+  const sticker = waiting ? null : pickSticker(collected, albums)
+  const after = sticker ? [...collected, sticker.id] : collected
+  const fresh = freshlyUnlocked(after, albums)
+  if (!fresh) return { sticker, unlock: null }
+  return {
+    sticker,
+    unlock: { completed: fresh.album.number - 1, next: fresh.album.number, pack: starterPack(after, fresh.album) },
+  }
 }

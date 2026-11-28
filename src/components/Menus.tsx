@@ -1,10 +1,11 @@
 import { useState } from 'react'
 import type { Category } from '../categories/types'
 import type { Profile } from '../game/profiles'
-import { ALBUMS, albumProgress, currentAlbum, type AlbumSection, type CardSticker } from '../game/stickers'
+import { ALBUMS, albumProgress, albumStickers, currentAlbum, trophies, type Album, type AlbumSection, type CardSticker } from '../game/stickers'
 import { Header } from './Header'
 import { CardViewer, MissingCard, StickerView } from './StickerView'
 import { tap } from './tap'
+import { UnlockCelebration } from './UnlockCelebration'
 
 // ---------- Start ----------
 
@@ -24,6 +25,7 @@ export function StartScreen({ categories, profile, onPick, onAlbum, onSettings, 
       <Header onBack={onSettings} backIcon="⚙️" backLabel="Inställningar">
         <button className="chip profile-chip" aria-label={`${profile.name} spelar. Byt profil`} onClick={tap(onProfiles)}>
           {profile.avatar} {profile.name}
+          {trophies(profile.album) && <span className="trophies">{trophies(profile.album)}</span>}
         </button>
       </Header>
       <div className="start">
@@ -61,13 +63,22 @@ function albumBadge(collected: string[]): string {
  * Albumet: en flik per album (när det finns fler än ett). Ett låst album visas med hänglås och
  * tomma luckor, så att man ser vad man samlar mot. Man börjar på albumet man håller på med.
  */
-export function AlbumScreen({ album, onBack }: { album: string[]; onBack: () => void }) {
+interface AlbumProps {
+  album: string[]
+  name: string
+  onBack: () => void
+  /** Bara i dev-läget (`npm run dev`): ändra albumet direkt, för att prova upplåsningen. */
+  onDevSetAlbum?: (album: string[]) => void
+}
+
+export function AlbumScreen({ album, name, onBack, onDevSetAlbum }: AlbumProps) {
   const progress = albumProgress(album)
   const [shownNumber, setShownNumber] = useState(() => currentAlbum(progress).album.number)
   const shown = progress.find((p) => p.album.number === shownNumber) ?? progress[0]
   const previous = progress[progress.indexOf(shown) - 1]
   // Kortet som visas förstorat och vänt, om man har tryckt på ett.
   const [open, setOpen] = useState<CardSticker | null>(null)
+  const [replay, setReplay] = useState(false)
   return (
     <div className="screen">
       <Header onBack={onBack}>
@@ -91,6 +102,11 @@ export function AlbumScreen({ album, onBack }: { album: string[]; onBack: () => 
           ))}
         </div>
       )}
+      {shown.complete && (
+        <button className="album-replay" onClick={tap(() => setReplay(true))}>
+          🎉 Se firandet igen
+        </button>
+      )}
       {album.length === 0 && <p className="hint-text">Spela en runda för att få ditt första klistermärke!</p>}
       {!shown.unlocked && previous && (
         <div className="album-locked-note">
@@ -108,6 +124,18 @@ export function AlbumScreen({ album, onBack }: { album: string[]; onBack: () => 
         ))}
       </div>
       {open && <CardViewer card={open} onClose={() => setOpen(null)} />}
+      {replay && (
+        <UnlockCelebration
+          name={name}
+          completed={shown.album.number}
+          next={shown.album.number + 1}
+          pack={[]}
+          onAlbum={() => setReplay(false)}
+          onClose={() => setReplay(false)}
+        />
+      )}
+      {/* import.meta.env.DEV gör att knapparna inte ens följer med i den publicerade versionen. */}
+      {import.meta.env.DEV && onDevSetAlbum && <DevAlbumTools album={album} shown={shown.album} onSet={onDevSetAlbum} />}
     </div>
   )
 }
@@ -154,5 +182,24 @@ function AlbumSectionView({
         })}
       </div>
     </>
+  )
+}
+
+/** Bara i dev-läget: fyll eller töm albumet för att prova upplåsningsfesten utan att spela 60 rundor. */
+function DevAlbumTools({ album, shown, onSet }: { album: string[]; shown: Album; onSet: (album: string[]) => void }) {
+  const missing = albumStickers(shown)
+    .map((s) => s.id)
+    .filter((id) => !album.includes(id))
+  return (
+    <div className="dev-tools">
+      <strong>🛠 Dev: album {shown.number}</strong>
+      <button disabled={missing.length < 2} onClick={() => onSet([...album, ...missing.slice(1)])}>
+        Fyll utom ett
+      </button>
+      <button disabled={missing.length === 0} onClick={() => onSet([...album, ...missing])}>
+        Fyll helt
+      </button>
+      <button onClick={() => onSet([])}>Töm alla album</button>
+    </div>
   )
 }

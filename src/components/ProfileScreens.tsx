@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { AVATARS } from '../game/avatars'
 import { GRADE_COLORS, GRADES } from '../game/grades'
 import { freeAvatar, MAX_PROFILES, NAME_MAX_LENGTH, nameProblem, sameName, type Profile } from '../game/profiles'
+import { trophies } from '../game/stickers'
 import { Header } from './Header'
 import { tap } from './tap'
 
@@ -29,7 +30,10 @@ export function WhoIsPlayingScreen({ profiles, onPick, onEdit, onNew, onBack }: 
           <div key={p.id} className="profile-slot">
             <button className="tile profile-tile" style={{ background: profileColor(i) }} onClick={tap(() => onPick(p.id))}>
               <span className="tile-big">{p.avatar}</span>
-              <span className="tile-small">{p.name}</span>
+              <span className="tile-small">
+                {p.name}
+                {trophies(p.album) && <span className="trophies">{trophies(p.album)}</span>}
+              </span>
             </button>
             <button className="profile-edit-btn" aria-label={`Ändra ${p.name}`} onClick={tap(() => onEdit(p.id))}>
               ✏️

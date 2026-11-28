@@ -81,6 +81,17 @@ Varje profil sparar sitt **album**, sina **inställningar** (antal frågor, ljud
 Allt sparas bara på enheten, i webbläsaren. Det synkas inte mellan enheter och försvinner om man
 rensar webbplatsdata i Safari eller tar bort genvägen på hemskärmen.
 
+## Album och klistermärken
+
+Efter varje runda får man ett nytt klistermärke – aldrig ett man redan har. När **album 1** är fullt
+blir det stor fest: en pokal med barnets namn, fyrverkeri och ett **startpaket** med tre kort ur
+**album 2** (legender, vilda djur, fordon och sport). Inget av det man redan har samlat försvinner.
+Varje fullt album ger en 🏆 bredvid namnet, och i albumet finns knappen **Se firandet igen**.
+Har man samlat precis allt som finns står det på resultatskärmen – då är det dags för album 3!
+
+Vill ni prova festen själva: kör `npm run dev`, öppna albumet och använd knapparna längst ner
+(**Fyll utom ett** och spela sedan en runda). Knapparna finns bara i dev-läget.
+
 ## Läxglosor
 
 Så rättas svaren:
@@ -114,6 +125,7 @@ Högst 50 glosor och 40 tecken per ord. Regler och gränser finns i
 | Klistermärken och fotbollsspelare | `src/game/stickers.ts` |
 | Legender i album 2 (fotbollskort med guldkant) | `src/game/legends.ts` |
 | Djurkort: vilka djur, fakta på baksidan och bilderna (en bild per djur i `public/animals/`) | `src/game/animals.ts` |
+| Upplåsningsfesten (texter, startpaketets storlek `STARTER_PACK_SIZE`, fanfaren `albumComplete`, guldkonfettin) | `src/components/UnlockCelebration.tsx`, `src/game/stickers.ts`, `src/game/sound.ts`, `src/game/celebrate.ts` |
 | Vilka album som finns och vad som ingår i varje (`ALBUMS`). Album 2 låses upp när album 1 är fullt. Lägg nya klistermärken i det senaste albumet, inte i ett som barnen redan har fyllt | `src/game/stickers.ts` |
 | Fakta på fotbollskortens baksida (klubb, landskamper, mål, "Kul att veta") och datumet på stämpeln (`STATS_DATE`) | `src/game/stickers.ts` |
 | Hur mycket konfetti det blir | `src/game/celebrate.ts` |

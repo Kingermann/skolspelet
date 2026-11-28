@@ -6,6 +6,11 @@ import {
   albumStickers,
   currentAlbum,
   pickSticker,
+  roundRewards,
+  starterPack,
+  STARTER_PACK_SIZE,
+  freshlyUnlocked,
+  type Sticker,
   ALL_PLAYERS,
   shirtLabel,
   STATS_DATE,
@@ -89,6 +94,72 @@ describe('upplåsning och utdelning', () => {
 
   it('i spelet: alla album tillsammans är alla klistermärken', () => {
     expect(ALBUMS.flatMap(albumStickers)).toEqual(ALL_STICKERS)
+  })
+})
+
+describe('upplåsningsfest och startpaket', () => {
+  const emoji = (id: string): Sticker => ({ kind: 'emoji', id, emoji: id })
+  const card = (id: string): Sticker =>
+    ({ kind: 'animal', id, name: id, image: '', habitat: 'hav', facts: {} }) as unknown as Sticker
+  const albums: Album[] = [
+    { number: 1, sections: [{ title: 'a', stickers: [emoji('a1'), emoji('a2')] }] },
+    {
+      number: 2,
+      sections: [
+        { title: 'kort1', stickers: [card('k1'), card('k2')] },
+        { title: 'kort2', stickers: [card('m1')] },
+        { title: 'emojis', stickers: [emoji('e1'), emoji('e2')] },
+      ],
+    },
+  ]
+  const ids = (list: Sticker[]) => list.map((s) => s.id)
+
+  it('vanlig runda: bara ett klistermärke', () => {
+    expect(roundRewards([], albums)).toMatchObject({ unlock: null })
+    expect(roundRewards([], albums).sticker).not.toBeNull()
+  })
+
+  it('sista klistermärket i album 1 ger fest och startpaket ur album 2', () => {
+    for (let i = 0; i < 100; i++) {
+      const r = roundRewards(['a1'], albums)
+      expect(r.sticker?.id).toBe('a2')
+      expect(r.unlock).toMatchObject({ completed: 1, next: 2 })
+      const pack = ids(r.unlock?.pack ?? [])
+      expect(pack).toHaveLength(STARTER_PACK_SIZE)
+      expect(new Set(pack).size).toBe(pack.length)
+      // Ett kort ur varje kortsektion, och bara kort så länge det finns.
+      expect(pack).toContain('m1')
+      expect(pack.filter((id) => id.startsWith('k'))).toHaveLength(2)
+    }
+  })
+
+  it('den som redan hade ett fullt album får festen direkt, utan vanligt klistermärke', () => {
+    expect(freshlyUnlocked(['a1', 'a2'], albums)?.album.number).toBe(2)
+    const r = roundRewards(['a1', 'a2'], albums)
+    expect(r.sticker).toBeNull()
+    expect(r.unlock?.next).toBe(2)
+  })
+
+  it('festen kommer bara en gång', () => {
+    const r = roundRewards(['a1'], albums)
+    const after = ['a1', 'a2', ...ids(r.unlock?.pack ?? [])]
+    expect(freshlyUnlocked(after, albums)).toBeUndefined()
+    expect(roundRewards(after, albums).unlock).toBeNull()
+  })
+
+  it('startpaketet tar emojis när korten inte räcker och aldrig något man redan har', () => {
+    const pack = ids(starterPack(['k1', 'k2'], albums[1], 3))
+    expect(pack).toContain('m1')
+    expect(pack.filter((id) => id.startsWith('e'))).toHaveLength(2)
+    expect(starterPack(['k1', 'k2', 'm1', 'e1', 'e2'], albums[1])).toEqual([])
+  })
+
+  it('i spelet: album 1 fullt ger ett startpaket med tre kort ur album 2', () => {
+    const album1 = ALBUMS[0].sections.flatMap((s) => s.stickers.map((st) => st.id))
+    const r = roundRewards(album1)
+    expect(r.unlock?.next).toBe(2)
+    expect(r.unlock?.pack.every((s) => s.kind !== 'emoji')).toBe(true)
+    expect(r.unlock?.pack).toHaveLength(3)
   })
 })
 

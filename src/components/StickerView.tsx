@@ -123,7 +123,8 @@ function PlayerCardBack({ player }: { player: PlayerSticker }) {
   if (f?.born) rows.push(['Född', f.birthplace ? `${f.born} i ${f.birthplace}` : String(f.born)])
   if (f?.caps !== undefined) rows.push(['Landskamper', String(f.caps)])
   if (f?.goals !== undefined) rows.push(['Landslagsmål', String(f.goals)])
-  const hasStats = f?.caps !== undefined || f?.goals !== undefined
+  // Stämpeln behövs bara för den som spelar än – en avslutad karriär blir inte gammal.
+  const hasStats = !f?.retired && (f?.caps !== undefined || f?.goals !== undefined)
   return (
     <div className="player-back" style={{ ['--shirt' as string]: player.shirt, ['--shirt-ink' as string]: player.numberColor }}>
       <CardBack

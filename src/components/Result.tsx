@@ -1,10 +1,11 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { starsFor } from '../game/constants'
 import { celebrateRound } from '../game/celebrate'
 import { sounds } from '../game/sound'
-import type { Sticker } from '../game/stickers'
+import type { RoundRewards, Sticker } from '../game/stickers'
 import { Header } from './Header'
 import { StickerView } from './StickerView'
+import { UnlockCelebration } from './UnlockCelebration'
 
 const TITLES = { 1: 'Bra kämpat! 💪', 2: 'Bra jobbat! 😊', 3: 'Fantastiskt! 🤩' }
 
@@ -19,6 +20,10 @@ interface Props {
   total: number
   /** Rundans klistermärke – `null` när man redan har samlat allt som finns. */
   sticker: Sticker | null
+  /** Ett album blev fullt: helskärmsfesten öppnas en stund efter att resultatet har visats. */
+  unlock: RoundRewards['unlock']
+  /** Barnets namn, till festen. */
+  name: string
   /** Det man missade och bör öva mer på (t.ex. läxglosor). */
   practiceMore?: string[]
   onAgain: () => void
@@ -26,9 +31,17 @@ interface Props {
   onAlbum: () => void
 }
 
-export function Result({ firstTryCorrect, total, sticker, practiceMore, onAgain, onHome, onAlbum }: Props) {
+export function Result({ firstTryCorrect, total, sticker, unlock, name, practiceMore, onAgain, onHome, onAlbum }: Props) {
   const stars = starsFor(firstTryCorrect, total)
   const hasSticker = sticker !== null
+  const [partyOpen, setPartyOpen] = useState(false)
+
+  // Festen kommer när man har hunnit se stjärnorna (och klistermärket, om det blev något).
+  useEffect(() => {
+    if (!unlock) return
+    const t = setTimeout(() => setPartyOpen(true), hasSticker ? 3200 : 1500)
+    return () => clearTimeout(t)
+  }, [unlock, hasSticker])
 
   useEffect(() => {
     sounds.fanfare()
@@ -74,7 +87,7 @@ export function Result({ firstTryCorrect, total, sticker, practiceMore, onAgain,
               <StickerView sticker={sticker} />
             </button>
           </div>
-        ) : (
+        ) : unlock ? null : (
           <button className="new-sticker all-collected" onClick={onAlbum} aria-label="Visa albumet">
             <span className="all-collected-trophy" aria-hidden>
               🏆
@@ -89,6 +102,16 @@ export function Result({ firstTryCorrect, total, sticker, practiceMore, onAgain,
           Till start 🏠
         </button>
       </div>
+      {unlock && partyOpen && (
+        <UnlockCelebration
+          name={name}
+          completed={unlock.completed}
+          next={unlock.next}
+          pack={unlock.pack}
+          onAlbum={onAlbum}
+          onClose={() => setPartyOpen(false)}
+        />
+      )}
     </div>
   )
 }
