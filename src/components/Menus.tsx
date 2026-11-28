@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import type { Category } from '../categories/types'
 import type { Profile } from '../game/profiles'
-import { ALBUMS, albumProgress, currentAlbum, type AlbumSection, type PlayerSticker } from '../game/stickers'
+import { ALBUMS, albumProgress, currentAlbum, type AlbumSection, type CardSticker } from '../game/stickers'
 import { Header } from './Header'
-import { CardViewer, MissingPlayerCard, StickerView } from './StickerView'
+import { CardViewer, MissingCard, StickerView } from './StickerView'
 import { tap } from './tap'
 
 // ---------- Start ----------
@@ -67,7 +67,7 @@ export function AlbumScreen({ album, onBack }: { album: string[]; onBack: () => 
   const shown = progress.find((p) => p.album.number === shownNumber) ?? progress[0]
   const previous = progress[progress.indexOf(shown) - 1]
   // Kortet som visas förstorat och vänt, om man har tryckt på ett.
-  const [open, setOpen] = useState<PlayerSticker | null>(null)
+  const [open, setOpen] = useState<CardSticker | null>(null)
   return (
     <div className="screen">
       <Header onBack={onBack}>
@@ -107,7 +107,7 @@ export function AlbumScreen({ album, onBack }: { album: string[]; onBack: () => 
           <AlbumSectionView key={section.title} section={section} album={album} onOpen={setOpen} />
         ))}
       </div>
-      {open && <CardViewer player={open} onClose={() => setOpen(null)} />}
+      {open && <CardViewer card={open} onClose={() => setOpen(null)} />}
     </div>
   )
 }
@@ -120,7 +120,7 @@ function AlbumSectionView({
 }: {
   section: AlbumSection
   album: string[]
-  onOpen: (player: PlayerSticker) => void
+  onOpen: (card: CardSticker) => void
 }) {
   const count = (id: string) => album.filter((a) => a === id).length
   const badge = (id: string) => count(id) > 1 && <span className="sticker-count">×{count(id)}</span>
@@ -146,7 +146,7 @@ function AlbumSectionView({
                   <StickerView sticker={s} />
                 </button>
               ) : (
-                <MissingPlayerCard />
+                <MissingCard kind={s.kind} />
               )}
               {badge(s.id)}
             </div>

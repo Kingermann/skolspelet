@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { tap } from './tap'
 import { sounds } from '../game/sound'
-import { shirtLabel, STATS_DATE, type PlayerSticker, type Sticker } from '../game/stickers'
+import { HABITATS, type AnimalSticker } from '../game/animals'
+import { shirtLabel, STATS_DATE, type CardSticker, type PlayerSticker, type Sticker } from '../game/stickers'
 
 /** En enkel fotbollströja sedd bakifrån: text över axlarna och nummer, som på en riktig rygg. */
 function Shirt({ color, numberColor, number, label }: { color: string; numberColor: string; number: number | string; label?: string }) {
@@ -50,25 +51,38 @@ function PlayerCard({ player }: { player: PlayerSticker }) {
   )
 }
 
-/** Baksidan på ett fotbollskort: fakta som på ett tryckt kort. */
-function PlayerCardBack({ player }: { player: PlayerSticker }) {
-  const f = player.facts
-  const rows: [string, string][] = []
-  if (f?.position) rows.push(['Position', f.position])
-  if (f) rows.push([f.retired ? 'Sista klubb' : 'Klubb', f.club])
-  if (f?.retired) rows.push(['Slutade', String(f.retired)])
-  if (f?.born) rows.push(['Född', f.birthplace ? `${f.born} i ${f.birthplace}` : String(f.born)])
-  if (f?.caps !== undefined) rows.push(['Landskamper', String(f.caps)])
-  if (f?.goals !== undefined) rows.push(['Landslagsmål', String(f.goals)])
-  const hasStats = f?.caps !== undefined || f?.goals !== undefined
+/** Framsidan på ett djurkort: djuret mot en bakgrund som visar var det bor. */
+function AnimalCard({ animal }: { animal: AnimalSticker }) {
   return (
-    <div className="player-back" style={{ ['--shirt' as string]: player.shirt, ['--shirt-ink' as string]: player.numberColor }}>
+    <div className={`animal-card habitat-${animal.habitat}`}>
+      <span className="animal-habitat" aria-hidden>
+        {HABITATS[animal.habitat].icon}
+      </span>
+      <img className="animal-image" src={`${import.meta.env.BASE_URL}animals/${animal.image}`} alt="" draggable={false} />
+      <span className="player-name">{animal.name}</span>
+    </div>
+  )
+}
+
+interface CardBackProps {
+  /** Stort i rubrikfältet: tröjnummer eller djurets miljö. */
+  big: string
+  name: string
+  sub: string
+  rows: [string, string][]
+  funFact?: string
+  footLeft?: string
+  footRight: string
+}
+
+/** Baksidan på ett kort: rubrikfält och fakta som på ett tryckt kort. Färgerna kommer från --shirt / --shirt-ink. */
+function CardBack({ big, name, sub, rows, funFact, footLeft, footRight }: CardBackProps) {
+  return (
+    <>
       <div className="player-back-head">
-        <span className="player-back-number">{player.number}</span>
-        <span className="player-back-name">{player.name}</span>
-        <span className="player-back-country">
-          {player.flag} {player.country}
-        </span>
+        <span className="player-back-number">{big}</span>
+        <span className="player-back-name">{name}</span>
+        <span className="player-back-country">{sub}</span>
       </div>
       <div className="player-back-body">
         {rows.length > 0 ? (
@@ -83,24 +97,79 @@ function PlayerCardBack({ player }: { player: PlayerSticker }) {
         ) : (
           <p className="player-back-empty">Inga fakta än</p>
         )}
-        {f?.funFact && (
+        {funFact && (
           <p className="player-back-fun">
             <strong>⭐ Kul att veta</strong>
-            {f.funFact}
+            {funFact}
           </p>
         )}
         <div className="player-back-foot">
-          {hasStats ? <span>Statistik {STATS_DATE}</span> : <span />}
-          <span>⚽ Skolspelet</span>
+          <span>{footLeft}</span>
+          <span>{footRight}</span>
         </div>
       </div>
+    </>
+  )
+}
+
+/** Baksidan på ett fotbollskort. */
+function PlayerCardBack({ player }: { player: PlayerSticker }) {
+  const f = player.facts
+  const rows: [string, string][] = []
+  if (f?.position) rows.push(['Position', f.position])
+  if (f) rows.push([f.retired ? 'Sista klubb' : 'Klubb', f.club])
+  if (f?.retired) rows.push(['Slutade', String(f.retired)])
+  if (f?.born) rows.push(['Född', f.birthplace ? `${f.born} i ${f.birthplace}` : String(f.born)])
+  if (f?.caps !== undefined) rows.push(['Landskamper', String(f.caps)])
+  if (f?.goals !== undefined) rows.push(['Landslagsmål', String(f.goals)])
+  const hasStats = f?.caps !== undefined || f?.goals !== undefined
+  return (
+    <div className="player-back" style={{ ['--shirt' as string]: player.shirt, ['--shirt-ink' as string]: player.numberColor }}>
+      <CardBack
+        big={String(player.number)}
+        name={player.name}
+        sub={`${player.flag} ${player.country}`}
+        rows={rows}
+        funFact={f?.funFact}
+        footLeft={hasStats ? `Statistik ${STATS_DATE}` : undefined}
+        footRight="⚽ Skolspelet"
+      />
     </div>
   )
 }
 
-/** Visar ett klistermärke: antingen en emoji eller ett fotbollskort. */
+/** "springer" → "Springer" – raden på djurkortets baksida. */
+const capitalize = (s: string) => s.charAt(0).toLocaleUpperCase('sv') + s.slice(1)
+
+/** Baksidan på ett djurkort. */
+function AnimalCardBack({ animal }: { animal: AnimalSticker }) {
+  const f = animal.facts
+  const habitat = HABITATS[animal.habitat]
+  const rows: [string, string][] = [
+    ['Lever i', f.livesIn],
+    ['Äter', f.eats],
+    ['Väger', f.weight],
+    ['Blir', f.lifespan],
+  ]
+  if (f.speed) rows.push([capitalize(f.speed.how), `${f.speed.kmh} km/h`])
+  return (
+    <div className={`player-back animal-back habitat-${animal.habitat}`}>
+      <CardBack
+        big={habitat.icon}
+        name={animal.name}
+        sub={habitat.name}
+        rows={rows}
+        funFact={f.funFact}
+        footRight="🐾 Skolspelet"
+      />
+    </div>
+  )
+}
+
+/** Visar ett klistermärke: en emoji, ett fotbollskort eller ett djurkort. */
 export function StickerView({ sticker }: { sticker: Sticker }) {
   if (sticker.kind === 'player') return <PlayerCard player={sticker} />
+  if (sticker.kind === 'animal') return <AnimalCard animal={sticker} />
   return <span className="emoji-sticker">{sticker.emoji}</span>
 }
 
@@ -114,12 +183,27 @@ export function MissingPlayerCard() {
   )
 }
 
+/** Ett tomt djurkort i albumet. */
+export function MissingAnimalCard() {
+  return (
+    <div className="animal-card animal-card-missing">
+      <span className="animal-missing-mark">?</span>
+      <span className="player-name">???</span>
+    </div>
+  )
+}
+
+/** Tom lucka för ett kort man inte har fått än. */
+export function MissingCard({ kind }: { kind: CardSticker['kind'] }) {
+  return kind === 'animal' ? <MissingAnimalCard /> : <MissingPlayerCard />
+}
+
 /**
- * Ett fotbollskort förstorat mitt på skärmen. Det vänds direkt när det öppnas (som när man
+ * Ett kort (fotboll eller djur) förstorat mitt på skärmen. Det vänds direkt när det öppnas (som när man
  * vänder på ett riktigt kort), och vänds fram och tillbaka när man trycker på det.
  * ✕, Escape eller ett tryck utanför kortet stänger.
  */
-export function CardViewer({ player, onClose }: { player: PlayerSticker; onClose: () => void }) {
+export function CardViewer({ card: shown, onClose }: { card: CardSticker; onClose: () => void }) {
   const [flipped, setFlipped] = useState(false)
   const card = useRef<HTMLDivElement>(null)
   // I en ref, så att effekten nedan bara körs när kortet öppnas (annars kan kortet vända sig självt igen).
@@ -146,7 +230,7 @@ export function CardViewer({ player, onClose }: { player: PlayerSticker; onClose
   }
 
   return (
-    <div className="card-viewer" role="dialog" aria-modal="true" aria-label={player.name} onClick={onClose}>
+    <div className="card-viewer" role="dialog" aria-modal="true" aria-label={shown.name} onClick={onClose}>
       <button className="card-viewer-close" aria-label="Stäng" onClick={tap(onClose)}>
         ✕
       </button>
@@ -169,10 +253,10 @@ export function CardViewer({ player, onClose }: { player: PlayerSticker; onClose
       >
         <div className="flip-inner">
           <div className="flip-face flip-front" aria-hidden={flipped}>
-            <PlayerCard player={player} />
+            <StickerView sticker={shown} />
           </div>
           <div className="flip-face flip-back" aria-hidden={!flipped}>
-            <PlayerCardBack player={player} />
+            {shown.kind === 'player' ? <PlayerCardBack player={shown} /> : <AnimalCardBack animal={shown} />}
           </div>
         </div>
       </div>

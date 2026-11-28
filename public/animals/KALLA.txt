@@ -1,0 +1,3 @@
+Djurbilderna kommer från Noto Emoji (3D-varianten) av Google:
+https://github.com/googlefonts/noto-emoji
+Bilderna är licensierade under Apache License 2.0. De är nedskalade till 384 px.

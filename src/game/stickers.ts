@@ -6,6 +6,8 @@
  * mappen public/stickers/ och skriv filnamnet i `image`, t.ex. image: 'ronaldo.png'.
  */
 
+import type { AnimalSticker } from './animals'
+
 export interface EmojiSticker {
   kind: 'emoji'
   id: string
@@ -61,7 +63,10 @@ export interface PlayerSticker {
 /** Det som står på tröjans rygg ovanför numret. */
 export const shirtLabel = (p: PlayerSticker) => (p.shirtText ?? p.country).toLocaleUpperCase('sv')
 
-export type Sticker = EmojiSticker | PlayerSticker
+export type Sticker = EmojiSticker | PlayerSticker | AnimalSticker
+
+/** Klistermärken som är riktiga kort, med en baksida man kan vända fram. */
+export type CardSticker = PlayerSticker | AnimalSticker
 
 const SWEDEN = { flag: '🇸🇪', country: 'Sverige', shirt: '#fecc02', numberColor: '#006aa7' }
 const SPAIN = { flag: '🇪🇸', country: 'Spanien', shirt: '#c60b1e', numberColor: '#ffc400' }

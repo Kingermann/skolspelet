@@ -622,6 +622,134 @@ button:disabled {
   color: rgba(43, 34, 80, 0.35);
 }
 
+/* ---------- Djurkort ---------- */
+/* Bakgrund efter var djuret bor. --shirt/--shirt-ink används också av baksidan. */
+.habitat-savann {
+  --habitat-light: #ffe08a;
+  --habitat-dark: #e3a03a;
+  --shirt: #c97d1e;
+  --shirt-ink: #ffffff;
+}
+
+.habitat-djungel {
+  --habitat-light: #7fdc8f;
+  --habitat-dark: #23894a;
+  --shirt: #23894a;
+  --shirt-ink: #ffffff;
+}
+
+.habitat-skog {
+  --habitat-light: #b5dca0;
+  --habitat-dark: #4f8a5b;
+  --shirt: #3f7449;
+  --shirt-ink: #ffffff;
+}
+
+.habitat-flod {
+  --habitat-light: #9be3d6;
+  --habitat-dark: #3a9a8c;
+  --shirt: #2e8577;
+  --shirt-ink: #ffffff;
+}
+
+.habitat-hav {
+  --habitat-light: #8fd3ff;
+  --habitat-dark: #2a78d0;
+  --shirt: #2a6cc0;
+  --shirt-ink: #ffffff;
+}
+
+.habitat-is {
+  --habitat-light: #f4fbff;
+  --habitat-dark: #9ccbea;
+  --shirt: #5d9fcf;
+  --shirt-ink: #ffffff;
+}
+
+.animal-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  padding: 8px 6px 6px;
+  border-radius: 16px;
+  border: 4px solid white;
+  background: radial-gradient(circle at 50% 35%, var(--habitat-light), var(--habitat-dark));
+  box-shadow: 0 5px 0 rgba(43, 34, 80, 0.2);
+  overflow: hidden;
+}
+
+.animal-habitat {
+  position: absolute;
+  top: 4px;
+  left: 6px;
+  font-size: 18px;
+  line-height: 1;
+}
+
+.animal-image {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 2px rgba(0, 0, 0, 0.25));
+}
+
+.animal-card-missing {
+  justify-content: flex-end;
+  background: rgba(255, 255, 255, 0.35);
+  border-color: rgba(255, 255, 255, 0.5);
+  box-shadow: none;
+}
+
+.animal-missing-mark {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  font-size: 40px;
+  font-weight: 700;
+  color: rgba(43, 34, 80, 0.3);
+}
+
+.animal-card-missing .player-name {
+  background: rgba(255, 255, 255, 0.5);
+  color: rgba(43, 34, 80, 0.35);
+}
+
+.new-sticker-animal .animal-card {
+  width: 170px;
+}
+
+.new-sticker-animal .player-name {
+  font-size: 17px;
+}
+
+.flip-front .animal-card {
+  height: 100%;
+  padding: 14px 12px 12px;
+  border-width: 6px;
+  border-radius: 22px;
+}
+
+.flip-front .animal-habitat {
+  top: 10px;
+  left: 12px;
+  font-size: 30px;
+}
+
+.flip-front .animal-card .player-name {
+  font-size: 22px;
+  padding: 6px;
+  border-radius: 12px;
+}
+
+/* Djurens fakta är längre ("Afrika, på savannen") – då får texten radbrytas. */
+.animal-back .player-back-facts dd {
+  min-width: 0;
+}
+
 /* ---------- Album ---------- */
 .album {
   display: grid;

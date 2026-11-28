@@ -8,6 +8,12 @@ import { StickerView } from './StickerView'
 
 const TITLES = { 1: 'Bra kämpat! 💪', 2: 'Bra jobbat! 😊', 3: 'Fantastiskt! 🤩' }
 
+const NEW_LABEL: Record<Sticker['kind'], string> = {
+  player: 'Nytt fotbollskort! ⚽',
+  animal: 'Nytt djurkort! 🐾',
+  emoji: 'Nytt klistermärke!',
+}
+
 interface Props {
   firstTryCorrect: number
   total: number
@@ -62,7 +68,7 @@ export function Result({ firstTryCorrect, total, sticker, practiceMore, onAgain,
         {sticker ? (
           <div className="new-sticker">
             <span className="new-sticker-label">
-              {sticker.kind === 'player' ? 'Nytt fotbollskort! ⚽' : 'Nytt klistermärke!'}
+              {NEW_LABEL[sticker.kind]}
             </span>
             <button className={`new-sticker-btn new-sticker-${sticker.kind}`} onClick={onAlbum} aria-label="Visa albumet">
               <StickerView sticker={sticker} />
