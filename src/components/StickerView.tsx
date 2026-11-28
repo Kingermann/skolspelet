@@ -39,8 +39,9 @@ function Shirt({ color, numberColor, number, label }: { color: string; numberCol
 
 function PlayerCard({ player }: { player: PlayerSticker }) {
   return (
-    <div className="player-card" style={{ ['--shirt' as string]: player.shirt }}>
+    <div className={`player-card ${player.legend ? 'player-card-legend' : ''}`} style={{ ['--shirt' as string]: player.shirt }}>
       <span className="player-flag">{player.flag}</span>
+      {player.legend && <span className="legend-label">Legend</span>}
       {player.image ? (
         <img className="player-image" src={`${import.meta.env.BASE_URL}stickers/${player.image}`} alt="" />
       ) : (

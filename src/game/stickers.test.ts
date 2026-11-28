@@ -6,7 +6,7 @@ import {
   albumStickers,
   currentAlbum,
   pickSticker,
-  PLAYERS,
+  ALL_PLAYERS,
   shirtLabel,
   STATS_DATE,
   type Album,
@@ -82,13 +82,18 @@ describe('upplåsning och utdelning', () => {
     expect(pickSticker(ALL_STICKERS.map((s) => s.id))).toBeNull()
   })
 
+  it('i spelet: varje emoji finns bara i ett album', () => {
+    const emojis = ALL_STICKERS.filter((s) => s.kind === 'emoji').map((s) => s.id)
+    expect(new Set(emojis).size).toBe(emojis.length)
+  })
+
   it('i spelet: alla album tillsammans är alla klistermärken', () => {
     expect(ALBUMS.flatMap(albumStickers)).toEqual(ALL_STICKERS)
   })
 })
 
 describe('fotbollskort: framsidan', () => {
-  it.each(PLAYERS)('$name har land och text på tröjan som får plats', (p) => {
+  it.each(ALL_PLAYERS)('$name har land och text på tröjan som får plats', (p) => {
     expect(p.country.trim()).not.toBe('')
     // Längre text än så blir för hoptryckt mellan ärmarna.
     expect(shirtLabel(p).length).toBeLessThanOrEqual(10)
@@ -103,14 +108,15 @@ describe('fotbollskort: baksidan', () => {
     expect(thisYear).toBeGreaterThan(2025)
   })
 
-  it.each(PLAYERS)('$name har fakta som är rimliga och får plats', (p) => {
+  it.each(ALL_PLAYERS)('$name har fakta som är rimliga och får plats', (p) => {
     const f = p.facts
     expect(f, 'alla kort ska gå att vända till en baksida med fakta').toBeDefined()
     if (!f) return
     expect(f.club.trim()).not.toBe('')
     expect(f.club.length).toBeLessThanOrEqual(22)
     if (f.born !== undefined) {
-      expect(f.born).toBeGreaterThan(1970)
+      // Legender som Pelé är födda på 1940-talet.
+      expect(f.born).toBeGreaterThan(1930)
       expect(f.born).toBeLessThanOrEqual(thisYear - 5)
     }
     if (f.retired !== undefined) expect(f.retired).toBeLessThanOrEqual(thisYear)

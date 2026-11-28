@@ -6,7 +6,8 @@
  * mappen public/stickers/ och skriv filnamnet i `image`, t.ex. image: 'ronaldo.png'.
  */
 
-import type { AnimalSticker } from './animals'
+import { ANIMALS_2, type AnimalSticker } from './animals'
+import { LEGENDS } from './legends'
 
 export interface EmojiSticker {
   kind: 'emoji'
@@ -58,6 +59,8 @@ export interface PlayerSticker {
   image?: string
   /** Fakta på baksidan (man vänder kortet genom att trycka på det i albumet). */
   facts?: PlayerFacts
+  /** Legend (album 2): guldkant och LEGEND-etikett på framsidan. */
+  legend?: boolean
 }
 
 /** Det som står på tröjans rygg ovanför numret. */
@@ -236,7 +239,20 @@ const EMOJIS = [
   '⚽', '🎸', '🎨', '🏆', '💎', '🎈', '🧸', '🎁',
 ]
 
-export const EMOJI_STICKERS: EmojiSticker[] = EMOJIS.map((emoji) => ({ kind: 'emoji', id: emoji, emoji }))
+const toSticker = (emoji: string): EmojiSticker => ({ kind: 'emoji', id: emoji, emoji })
+
+export const EMOJI_STICKERS: EmojiSticker[] = EMOJIS.map(toSticker)
+
+/** Album 2: inga djur här – djuren har egna kort (animals.ts). */
+export const EMOJI_STICKERS_2: EmojiSticker[] = [
+  // Fordon
+  '🚒', '🚓', '🚑', '🚜', '🏎️', '🚁', '⛵', '🚂', '🛴',
+  // Sport
+  '🏀', '🎾', '🏒', '⛸️', '🥇', '🏓', '🛹', '🥊', '🎿',
+].map(toSticker)
+
+/** Alla fotbollskort, i alla album. */
+export const ALL_PLAYERS: PlayerSticker[] = [...PLAYERS, ...LEGENDS]
 
 // ---------- Album ----------
 
@@ -267,6 +283,14 @@ export const ALBUMS: Album[] = [
     sections: [
       { title: '⚽ Fotbollsstjärnor', stickers: PLAYERS },
       { title: '🐶 Djur, mat och rymden', stickers: EMOJI_STICKERS },
+    ],
+  },
+  {
+    number: 2,
+    sections: [
+      { title: '⭐ Legender', stickers: LEGENDS },
+      { title: '🐯 Vilda djur', stickers: ANIMALS_2 },
+      { title: '🚒 Fordon och sport', stickers: EMOJI_STICKERS_2 },
     ],
   },
 ]

@@ -622,6 +622,67 @@ button:disabled {
   color: rgba(43, 34, 80, 0.35);
 }
 
+/* Legender (album 2): guldkant som glänser och en LEGEND-etikett. */
+.player-card-legend {
+  border-color: transparent;
+  background:
+    radial-gradient(circle at 50% 30%, #3fbf6b, #1f8a47) padding-box,
+    linear-gradient(135deg, #fff3a8, #e0a800 30%, #fff6c2 50%, #c98a00 70%, #ffe58a) border-box;
+  box-shadow:
+    0 5px 0 rgba(43, 34, 80, 0.2),
+    0 0 12px rgba(255, 200, 40, 0.55);
+}
+
+.player-card-legend::after {
+  content: '';
+  position: absolute;
+  inset: -50%;
+  background: linear-gradient(115deg, transparent 42%, rgba(255, 255, 255, 0.45) 50%, transparent 58%);
+  transform: translateX(-60%);
+  animation: legend-shine 4s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.legend-label {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  z-index: 1;
+  padding: 1px 5px;
+  border-radius: 6px;
+  background: linear-gradient(135deg, #ffe58a, #e0a800);
+  color: #5a3a00;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.flip-front .legend-label {
+  top: 12px;
+  right: 12px;
+  padding: 3px 9px;
+  border-radius: 10px;
+  font-size: 15px;
+}
+
+@keyframes legend-shine {
+  0%,
+  60% {
+    transform: translateX(-60%);
+  }
+  100% {
+    transform: translateX(60%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .player-card-legend::after {
+    animation: none;
+    display: none;
+  }
+}
+
 /* ---------- Djurkort ---------- */
 /* Bakgrund efter var djuret bor. --shirt/--shirt-ink används också av baksidan. */
 .habitat-savann {
