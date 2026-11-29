@@ -622,64 +622,13 @@ button:disabled {
   color: rgba(43, 34, 80, 0.35);
 }
 
-/* Legender (album 2): guldkant som glänser och en LEGEND-etikett. */
-.player-card-legend {
-  border-color: transparent;
-  background:
-    radial-gradient(circle at 50% 30%, #3fbf6b, #1f8a47) padding-box,
-    linear-gradient(135deg, #fff3a8, #e0a800 30%, #fff6c2 50%, #c98a00 70%, #ffe58a) border-box;
-  box-shadow:
-    0 5px 0 rgba(43, 34, 80, 0.2),
-    0 0 12px rgba(255, 200, 40, 0.55);
-}
-
-.player-card-legend::after {
-  content: '';
-  position: absolute;
-  inset: -50%;
-  background: linear-gradient(115deg, transparent 42%, rgba(255, 255, 255, 0.45) 50%, transparent 58%);
-  transform: translateX(-60%);
-  animation: legend-shine 4s ease-in-out infinite;
-  pointer-events: none;
-}
-
-.legend-label {
-  position: absolute;
-  top: 5px;
-  right: 5px;
-  z-index: 1;
-  padding: 1px 5px;
-  border-radius: 6px;
-  background: linear-gradient(135deg, #ffe58a, #e0a800);
-  color: #5a3a00;
-  font-size: 9px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
-.flip-front .legend-label {
-  top: 12px;
-  right: 12px;
-  padding: 3px 9px;
-  border-radius: 10px;
-  font-size: 15px;
-}
-
-@keyframes legend-shine {
+@keyframes shine {
   0%,
   60% {
     transform: translateX(-60%);
   }
   100% {
     transform: translateX(60%);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .player-card-legend::after {
-    animation: none;
-    display: none;
   }
 }
 
@@ -809,6 +758,93 @@ button:disabled {
 /* Djurens fakta är längre ("Afrika, på savannen") – då får texten radbrytas. */
 .animal-back .player-back-facts dd {
   min-width: 0;
+}
+
+/* ---------- Seriefigurer (album 2) ---------- */
+/* --char = figurens färg, --frame = världens färg (Sonic blå, Marvel röd …). */
+.character-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  padding: 8px 6px 6px;
+  border-radius: 16px;
+  border: 4px solid var(--frame);
+  /* Reserv för äldre Safari utan color-mix(). */
+  background: var(--char);
+  background:
+    radial-gradient(circle at 50% 38%, rgba(255, 255, 255, 0.75) 0 22%, transparent 60%),
+    radial-gradient(circle at 50% 40%, var(--char), color-mix(in srgb, var(--char), black 35%));
+  box-shadow: 0 5px 0 rgba(43, 34, 80, 0.2);
+  overflow: hidden;
+}
+
+.character-world {
+  position: absolute;
+  top: 4px;
+  left: 6px;
+  font-size: 18px;
+  line-height: 1;
+}
+
+.character-symbol {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 54px;
+  line-height: 1;
+  filter: drop-shadow(0 3px 0 rgba(0, 0, 0, 0.25));
+}
+
+.new-sticker-character .character-card {
+  width: 170px;
+}
+
+.new-sticker-character .character-symbol {
+  font-size: 84px;
+}
+
+.new-sticker-character .player-name {
+  font-size: 17px;
+}
+
+.flip-front .character-card,
+.pack-card .flip-back > .character-card {
+  height: 100%;
+  padding: 14px 12px 12px;
+  border-width: 6px;
+  border-radius: 22px;
+}
+
+.flip-front .character-world,
+.pack-card .flip-back .character-world {
+  top: 10px;
+  left: 12px;
+  font-size: 30px;
+}
+
+.flip-front .character-symbol,
+.pack-card .flip-back .character-symbol {
+  font-size: calc(var(--card-w) * 0.42);
+}
+
+.flip-front .character-card .player-name,
+.pack-card .flip-back .character-card .player-name {
+  font-size: 22px;
+  padding: 6px;
+  border-radius: 12px;
+}
+
+/* Två "Kul att veta" på seriefigurerna. */
+.player-back-fun p {
+  margin: 0;
+}
+
+.player-back-fun p + p {
+  margin-top: 4px;
 }
 
 /* ---------- Bonuskort (hemliga kort på barn familjen känner) ---------- */
@@ -2096,7 +2132,7 @@ button:disabled {
   position: absolute;
   inset: -50%;
   background: linear-gradient(115deg, transparent 42%, rgba(255, 255, 255, 0.7) 50%, transparent 58%);
-  animation: legend-shine 2.2s ease-in-out infinite;
+  animation: shine 2.2s ease-in-out infinite;
 }
 
 .starter-pack-star {
@@ -2151,14 +2187,6 @@ button:disabled {
   top: 10px;
   left: 12px;
   font-size: 28px;
-}
-
-.pack-card .flip-back .legend-label {
-  top: 12px;
-  right: 12px;
-  padding: 3px 9px;
-  border-radius: 10px;
-  font-size: 14px;
 }
 
 .pack-card .flip-back > .emoji-sticker {

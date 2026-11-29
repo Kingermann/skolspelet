@@ -20,7 +20,8 @@ interface Props {
 type Step = { name: 'trophy' } | { name: 'pack' } | { name: 'card'; index: number } | { name: 'done' }
 
 function newCardTitle(s: Sticker): string {
-  if (s.kind === 'player') return s.legend ? 'Nytt legendkort!' : 'Nytt fotbollskort!'
+  if (s.kind === 'player') return 'Nytt fotbollskort!'
+  if (s.kind === 'character') return 'Ny seriefigur!'
   if (s.kind === 'bonus') return 'Hemligt bonuskort!'
   return s.kind === 'animal' ? 'Nytt djurkort!' : 'Nytt klistermärke!'
 }

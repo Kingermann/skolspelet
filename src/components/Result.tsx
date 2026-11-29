@@ -14,6 +14,7 @@ const NEW_LABEL: Record<Sticker['kind'], string> = {
   animal: 'Nytt djurkort! 🐾',
   emoji: 'Nytt klistermärke!',
   bonus: '🎁 Hemligt bonuskort!',
+  character: 'Ny seriefigur! 🦸',
 }
 
 interface Props {

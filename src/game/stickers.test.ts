@@ -11,7 +11,7 @@ import {
   STARTER_PACK_SIZE,
   freshlyUnlocked,
   type Sticker,
-  ALL_PLAYERS,
+  PLAYERS,
   shirtLabel,
   STATS_DATE,
   type Album,
@@ -221,7 +221,7 @@ describe('bonuskort i spelet', () => {
 })
 
 describe('fotbollskort: framsidan', () => {
-  it.each(ALL_PLAYERS)('$name har land och text på tröjan som får plats', (p) => {
+  it.each(PLAYERS)('$name har land och text på tröjan som får plats', (p) => {
     expect(p.country.trim()).not.toBe('')
     // Längre text än så blir för hoptryckt mellan ärmarna.
     expect(shirtLabel(p).length).toBeLessThanOrEqual(10)
@@ -236,15 +236,14 @@ describe('fotbollskort: baksidan', () => {
     expect(thisYear).toBeGreaterThan(2025)
   })
 
-  it.each(ALL_PLAYERS)('$name har fakta som är rimliga och får plats', (p) => {
+  it.each(PLAYERS)('$name har fakta som är rimliga och får plats', (p) => {
     const f = p.facts
     expect(f, 'alla kort ska gå att vända till en baksida med fakta').toBeDefined()
     if (!f) return
     expect(f.club.trim()).not.toBe('')
     expect(f.club.length).toBeLessThanOrEqual(22)
     if (f.born !== undefined) {
-      // Legender som Pelé är födda på 1940-talet.
-      expect(f.born).toBeGreaterThan(1930)
+      expect(f.born).toBeGreaterThan(1970)
       expect(f.born).toBeLessThanOrEqual(thisYear - 5)
     }
     if (f.retired !== undefined) expect(f.retired).toBeLessThanOrEqual(thisYear)

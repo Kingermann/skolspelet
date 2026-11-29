@@ -85,7 +85,7 @@ rensar webbplatsdata i Safari eller tar bort genvägen på hemskärmen.
 
 Efter varje runda får man ett nytt klistermärke – aldrig ett man redan har. När **album 1** är fullt
 blir det stor fest: en pokal med barnets namn, fyrverkeri och ett **startpaket** med tre kort ur
-**album 2** (legender, vilda djur, fordon och sport). Inget av det man redan har samlat försvinner.
+**album 2** (seriefigurer, vilda djur, fordon och sport). Inget av det man redan har samlat försvinner.
 Varje fullt album ger en 🏆 bredvid namnet, och i albumet finns knappen **Se firandet igen**.
 Har man samlat precis allt som finns står det på resultatskärmen – då är det dags för album 3!
 
@@ -128,7 +128,7 @@ Högst 50 glosor och 40 tecken per ord. Regler och gränser finns i
 | Antal frågor per runda | ⚙️ på startskärmen (3, 5, 10, 15 eller 20, sparas per profil). Valen och standardvärdet finns i `src/game/constants.ts` |
 | Bilderna man kan välja till sin profil | `src/game/avatars.ts` |
 | Klistermärken och fotbollsspelare | `src/game/stickers.ts` |
-| Legender i album 2 (fotbollskort med guldkant) | `src/game/legends.ts` |
+| Seriefigurer i album 2 (Sonic, Disney, Marvel, DC, Stitch, KPop Demon Hunters): fakta, symbol, färg och egen teckning (`image`) | `src/game/characters.ts` |
 | Djurkort: vilka djur, fakta på baksidan och bilderna (en bild per djur i `public/animals/`) | `src/game/animals.ts` |
 | Upplåsningsfesten (texter, startpaketets storlek `STARTER_PACK_SIZE`, fanfaren `albumComplete`, guldkonfettin) | `src/components/UnlockCelebration.tsx`, `src/game/stickers.ts`, `src/game/sound.ts`, `src/game/celebrate.ts` |
 | Hemliga bonuskort: vilka barn, dräkt (karate/jujutsu/gymnastik), bältets färger, grad, "Kul att veta" och hur ofta de kommer (`BONUS_CHANCE`) | `src/game/bonus.ts` (dräkterna ritas i `src/components/Outfits.tsx`) |

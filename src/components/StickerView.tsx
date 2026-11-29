@@ -3,6 +3,7 @@ import { tap } from './tap'
 import { sounds } from '../game/sound'
 import { HABITATS, type AnimalSticker } from '../game/animals'
 import { OUTFITS, type BonusSticker } from '../game/bonus'
+import { WORLDS, type CharacterSticker } from '../game/characters'
 import { OutfitView } from './Outfits'
 import { shirtLabel, STATS_DATE, type CardSticker, type PlayerSticker, type Sticker } from '../game/stickers'
 
@@ -41,9 +42,8 @@ function Shirt({ color, numberColor, number, label }: { color: string; numberCol
 
 function PlayerCard({ player }: { player: PlayerSticker }) {
   return (
-    <div className={`player-card ${player.legend ? 'player-card-legend' : ''}`} style={{ ['--shirt' as string]: player.shirt }}>
+    <div className="player-card" style={{ ['--shirt' as string]: player.shirt }}>
       <span className="player-flag">{player.flag}</span>
-      {player.legend && <span className="legend-label">Legend</span>}
       {player.image ? (
         <img className="player-image" src={`${import.meta.env.BASE_URL}stickers/${player.image}`} alt="" />
       ) : (
@@ -73,7 +73,8 @@ interface CardBackProps {
   name: string
   sub: string
   rows: [string, string][]
-  funFact?: string
+  /** En eller flera roliga saker. */
+  funFact?: string | string[]
   footLeft?: string
   footRight: string
 }
@@ -100,11 +101,13 @@ function CardBack({ big, name, sub, rows, funFact, footLeft, footRight }: CardBa
         ) : (
           <p className="player-back-empty">Inga fakta än</p>
         )}
-        {funFact && (
-          <p className="player-back-fun">
+        {funFact && funFact.length > 0 && (
+          <div className="player-back-fun">
             <strong>⭐ Kul att veta</strong>
-            {funFact}
-          </p>
+            {(Array.isArray(funFact) ? funFact : [funFact]).map((f) => (
+              <p key={f}>{f}</p>
+            ))}
+          </div>
         )}
         <div className="player-back-foot">
           <span>{footLeft}</span>
@@ -196,11 +199,53 @@ function BonusCardBack({ card }: { card: BonusSticker }) {
   )
 }
 
-/** Visar ett klistermärke: en emoji, ett fotbollskort, ett djurkort eller ett bonuskort. */
+/** Framsidan på en seriefigur: figurens färg, ram efter världen, symbolen (eller en egen teckning) och namnet. */
+function CharacterCard({ card }: { card: CharacterSticker }) {
+  const world = WORLDS[card.world]
+  return (
+    <div
+      className="character-card"
+      style={{ ['--char' as string]: card.color, ['--frame' as string]: world.frame }}
+    >
+      <span className="character-world" aria-hidden>
+        {world.icon}
+      </span>
+      {card.image ? (
+        <img className="player-image" src={`${import.meta.env.BASE_URL}stickers/${card.image}`} alt="" draggable={false} />
+      ) : (
+        <span className="character-symbol" aria-hidden>
+          {card.symbol}
+        </span>
+      )}
+      <span className="player-name">{card.name}</span>
+    </div>
+  )
+}
+
+/** Baksidan på en seriefigur. */
+function CharacterCardBack({ card }: { card: CharacterSticker }) {
+  const f = card.facts
+  const world = WORLDS[card.world]
+  const rows: [string, string][] = [
+    ['Kommer från', f.from],
+    ['Första gången', String(f.firstYear)],
+    ['Kan', f.can],
+  ]
+  if (f.secret) rows.push(['Hemligt namn', f.secret])
+  if (f.friend) rows.push(['Bästa vän', f.friend])
+  return (
+    <div className="player-back character-back" style={{ ['--shirt' as string]: world.frame, ['--shirt-ink' as string]: '#ffffff' }}>
+      <CardBack big={card.symbol} name={card.name} sub={world.name} rows={rows} funFact={f.funFacts} footRight={`${world.icon} Skolspelet`} />
+    </div>
+  )
+}
+
+/** Visar ett klistermärke: en emoji eller ett kort (fotboll, djur, seriefigur, bonus). */
 export function StickerView({ sticker }: { sticker: Sticker }) {
   if (sticker.kind === 'player') return <PlayerCard player={sticker} />
   if (sticker.kind === 'animal') return <AnimalCard animal={sticker} />
   if (sticker.kind === 'bonus') return <BonusCard card={sticker} />
+  if (sticker.kind === 'character') return <CharacterCard card={sticker} />
   return <span className="emoji-sticker">{sticker.emoji}</span>
 }
 
@@ -290,6 +335,7 @@ export function CardViewer({ card: shown, onClose }: { card: CardSticker; onClos
             {shown.kind === 'player' && <PlayerCardBack player={shown} />}
             {shown.kind === 'animal' && <AnimalCardBack animal={shown} />}
             {shown.kind === 'bonus' && <BonusCardBack card={shown} />}
+            {shown.kind === 'character' && <CharacterCardBack card={shown} />}
           </div>
         </div>
       </div>

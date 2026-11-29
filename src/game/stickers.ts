@@ -8,7 +8,7 @@
 
 import { ANIMALS_2, type AnimalSticker } from './animals'
 import { BONUS, BONUS_CHANCE, type BonusSticker } from './bonus'
-import { LEGENDS } from './legends'
+import { CHARACTERS_2, type CharacterSticker, type World } from './characters'
 import { randomOf, shuffle } from './random'
 
 export interface EmojiSticker {
@@ -61,17 +61,15 @@ export interface PlayerSticker {
   image?: string
   /** Fakta på baksidan (man vänder kortet genom att trycka på det i albumet). */
   facts?: PlayerFacts
-  /** Legend (album 2): guldkant och LEGEND-etikett på framsidan. */
-  legend?: boolean
 }
 
 /** Det som står på tröjans rygg ovanför numret. */
 export const shirtLabel = (p: PlayerSticker) => (p.shirtText ?? p.country).toLocaleUpperCase('sv')
 
-export type Sticker = EmojiSticker | PlayerSticker | AnimalSticker | BonusSticker
+export type Sticker = EmojiSticker | PlayerSticker | AnimalSticker | BonusSticker | CharacterSticker
 
 /** Klistermärken som är riktiga kort, med en baksida man kan vända fram. */
-export type CardSticker = PlayerSticker | AnimalSticker | BonusSticker
+export type CardSticker = PlayerSticker | AnimalSticker | BonusSticker | CharacterSticker
 
 const SWEDEN = { flag: '🇸🇪', country: 'Sverige', shirt: '#fecc02', numberColor: '#006aa7' }
 const SPAIN = { flag: '🇪🇸', country: 'Spanien', shirt: '#c60b1e', numberColor: '#ffc400' }
@@ -253,8 +251,9 @@ export const EMOJI_STICKERS_2: EmojiSticker[] = [
   '🏀', '🎾', '🏒', '⛸️', '🥇', '🏓', '🛹', '🥊', '🎿',
 ].map(toSticker)
 
-/** Alla fotbollskort, i alla album. */
-export const ALL_PLAYERS: PlayerSticker[] = [...PLAYERS, ...LEGENDS]
+
+/** Seriefigurerna ur en värld (Sonic, Disney …) – en sektion i album 2. */
+const world = (w: World): CharacterSticker[] => CHARACTERS_2.filter((c) => c.world === w)
 
 // ---------- Album ----------
 
@@ -290,7 +289,11 @@ export const ALBUMS: Album[] = [
   {
     number: 2,
     sections: [
-      { title: '⭐ Legender', stickers: LEGENDS },
+      { title: '🦔 Sonic och kompisarna', stickers: world('sonic') },
+      { title: '🐭 Disney', stickers: world('disney') },
+      { title: '🕷️ Marvel', stickers: world('marvel') },
+      { title: '🦇 DC', stickers: world('dc') },
+      { title: '🎤 Stitch och Demon Hunters', stickers: [...world('stitch'), ...world('kdh')] },
       { title: '🐯 Vilda djur', stickers: ANIMALS_2 },
       { title: '🚒 Fordon och sport', stickers: EMOJI_STICKERS_2 },
     ],
@@ -383,7 +386,7 @@ export function freshlyUnlocked(collected: readonly string[], albums: Album[] = 
 export const STARTER_PACK_SIZE = 3
 
 /**
- * Startpaketet: kort ur det nya albumet, helst ett ur varje sektion med kort (legend, djur …).
+ * Startpaketet: kort ur det nya albumet, helst ett ur varje sektion med kort (seriefigurer, djur …).
  * Emojis kommer bara med om albumet inte har tillräckligt med kort.
  */
 export function starterPack(collected: readonly string[], album: Album, size = STARTER_PACK_SIZE): Sticker[] {
