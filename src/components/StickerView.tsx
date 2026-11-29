@@ -4,6 +4,7 @@ import { sounds } from '../game/sound'
 import { HABITATS, type AnimalSticker } from '../game/animals'
 import { OUTFITS, type BonusSticker } from '../game/bonus'
 import { WORLDS, type CharacterSticker } from '../game/characters'
+import { CharacterArt, hasCharacterArt } from './CharacterArt'
 import { OutfitView } from './Outfits'
 import { shirtLabel, STATS_DATE, type CardSticker, type PlayerSticker, type Sticker } from '../game/stickers'
 
@@ -212,6 +213,8 @@ function CharacterCard({ card }: { card: CharacterSticker }) {
       </span>
       {card.image ? (
         <img className="player-image" src={`${import.meta.env.BASE_URL}stickers/${card.image}`} alt="" draggable={false} />
+      ) : hasCharacterArt(card.id) ? (
+        <CharacterArt id={card.id} />
       ) : (
         <span className="character-symbol" aria-hidden>
           {card.symbol}

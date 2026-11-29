@@ -248,7 +248,7 @@ export const CHARACTERS_2: CharacterSticker[] = (
       },
     },
     {
-      id: 'hulken', name: 'Hulken', world: 'marvel', symbol: '💚', color: '#3f9b3a',
+      id: 'hulken', name: 'Hulken', world: 'marvel', symbol: '👊', color: '#6b3fa0',
       facts: {
         from: 'Marvels serietidningar', firstYear: 1962, can: 'Blir starkare ju argare han är', friend: 'Rick Jones', secret: 'Bruce Banner',
         funFacts: ['Hulken var grå i sin första tidning – men färgen blev fel i tryckeriet, så han blev grön!', 'Bruce Banner blev Hulken när han räddade tonåringen Rick Jones vid ett test i öknen.'],
