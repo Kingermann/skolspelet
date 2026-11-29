@@ -83,7 +83,7 @@ rensar webbplatsdata i Safari eller tar bort genvägen på hemskärmen.
 
 ## Album och klistermärken
 
-Efter varje runda får man ett nytt klistermärke – aldrig ett man redan har. När **album 1** är fullt
+Efter en runda med minst **7 av 10 rätt på första försöket** (70 %, avrundat uppåt) får man ett nytt klistermärke – aldrig ett man redan har. Under rundan visar **🃏 5/7** hur nära man är, och räcker det inte står det "Nästan!" på resultatskärmen. När **album 1** är fullt
 blir det stor fest: en pokal med barnets namn, fyrverkeri och ett **startpaket** med tre kort ur
 **album 2** (seriefigurer, vilda djur, fordon och sport). Inget av det man redan har samlat försvinner.
 Varje fullt album ger en 🏆 bredvid namnet, och i albumet finns knappen **Se firandet igen**.
@@ -132,6 +132,7 @@ Högst 50 glosor och 40 tecken per ord. Regler och gränser finns i
 | Djurkort: vilka djur, fakta på baksidan och bilderna (en bild per djur i `public/animals/`) | `src/game/animals.ts` |
 | Upplåsningsfesten (texter, startpaketets storlek `STARTER_PACK_SIZE`, fanfaren `albumComplete`, guldkonfettin) | `src/components/UnlockCelebration.tsx`, `src/game/stickers.ts`, `src/game/sound.ts`, `src/game/celebrate.ts` |
 | Hemliga bonuskort: vilka barn, dräkt (karate/jujutsu/gymnastik), bältets färger, grad, "Kul att veta" och hur ofta de kommer (`BONUS_CHANCE`) | `src/game/bonus.ts` (dräkterna ritas i `src/components/Outfits.tsx`) |
+| Hur många rätt som krävs för ett nytt kort (`CARD_SHARE`, 0.7 = 7 av 10) | `src/game/constants.ts` |
 | Vilka album som finns och vad som ingår i varje (`ALBUMS`). Album 2 låses upp när album 1 är fullt. Lägg nya klistermärken i det senaste albumet, inte i ett som barnen redan har fyllt | `src/game/stickers.ts` |
 | Fakta på fotbollskortens baksida (klubb, landskamper, mål, "Kul att veta") och datumet på stämpeln (`STATS_DATE`) | `src/game/stickers.ts` |
 | Hur mycket konfetti det blir | `src/game/celebrate.ts` |

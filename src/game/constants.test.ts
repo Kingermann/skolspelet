@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ROUND_LENGTH_OPTIONS, starsFor } from './constants'
+import { cardTarget, earnsCard, ROUND_LENGTH_OPTIONS, starsFor } from './constants'
 
 describe('stjärnor', () => {
   it('räknas på andel rätt, oavsett antal frågor', () => {
@@ -20,5 +20,19 @@ describe('stjärnor', () => {
 
   it('alla val i inställningarna är positiva heltal', () => {
     for (const n of ROUND_LENGTH_OPTIONS) expect(Number.isInteger(n) && n > 0).toBe(true)
+  })
+})
+
+describe('gränsen för ett nytt kort', () => {
+  it('är 70 % rätt på första försöket, avrundat uppåt', () => {
+    expect(ROUND_LENGTH_OPTIONS.map(cardTarget)).toEqual([3, 4, 7, 11, 14])
+  })
+
+  it('7 av 10 räcker, 6 av 10 räcker inte', () => {
+    expect(earnsCard(7, 10)).toBe(true)
+    expect(earnsCard(6, 10)).toBe(false)
+    expect(earnsCard(2, 3)).toBe(false)
+    expect(earnsCard(3, 3)).toBe(true)
+    expect(earnsCard(0, 0)).toBe(false)
   })
 })

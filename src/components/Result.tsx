@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { starsFor } from '../game/constants'
+import { cardTarget, earnsCard, starsFor } from '../game/constants'
 import { celebrateCard, celebrateRound } from '../game/celebrate'
 import { sounds } from '../game/sound'
 import type { RoundRewards, Sticker } from '../game/stickers'
@@ -98,7 +98,17 @@ export function Result({ firstTryCorrect, total, sticker, unlock, firstBonus, na
               <StickerView sticker={sticker} />
             </button>
           </div>
-        ) : unlock ? null : (
+        ) : unlock ? null : !earnsCard(firstTryCorrect, total) ? (
+          <div className="new-sticker almost">
+            <span className="almost-card" aria-hidden>
+              ?
+            </span>
+            <span className="almost-text">
+              <strong>Nästan!</strong> Du behövde {cardTarget(total)} rätt för ett nytt kort – du fick {firstTryCorrect}. Försök
+              igen! 💪
+            </span>
+          </div>
+        ) : (
           <button className="new-sticker all-collected" onClick={onAlbum} aria-label="Visa albumet">
             <span className="all-collected-trophy" aria-hidden>
               🏆

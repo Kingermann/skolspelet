@@ -6,7 +6,7 @@ import { ProfileEditScreen, WhoIsPlayingScreen } from './components/ProfileScree
 import { Result } from './components/Result'
 import { SettingsScreen } from './components/SettingsScreen'
 import { SoundContext } from './components/SoundContext'
-import { DEFAULT_ROUND_LENGTH, starsFor } from './game/constants'
+import { DEFAULT_ROUND_LENGTH, earnsCard, starsFor } from './game/constants'
 import { GameSettingsContext } from './game/gameSettings'
 import {
   askForPersistentStorage,
@@ -103,8 +103,10 @@ export default function App() {
   }
 
   function finish(firstTryCorrect: number, total: number, summary?: RoundSummary) {
-    // Klistermärket – och ett startpaket om albumet blev fullt.
-    const rewards = roundRewards(profile?.album ?? [])
+    // Klistermärket – och ett startpaket om albumet blev fullt. Bara om rundan nådde gränsen (7 av 10).
+    const rewards = earnsCard(firstTryCorrect, total)
+      ? roundRewards(profile?.album ?? [])
+      : { sticker: null, unlock: null, firstBonus: false }
     const stickerIds = [...(rewards.sticker ? [rewards.sticker.id] : []), ...(rewards.unlock?.pack ?? []).map((s) => s.id)]
     if (profile) {
       const key = summary?.saveBest === false ? null : resultKey(category.id, settings as object)

@@ -14,3 +14,18 @@ export function starsFor(firstTryCorrect: number, total: number): Stars {
   if (share >= 0.6) return 2
   return 1
 }
+
+/**
+ * Andel rätt på första försöket som krävs för att vinna ett kort (klistermärke, bonuskort,
+ * startpaket). 0.7 = 7 av 10. Avrundas uppåt: 3 frågor ⇒ 3, 5 ⇒ 4, 15 ⇒ 11, 20 ⇒ 14.
+ */
+export const CARD_SHARE = 0.7
+
+/** Hur många rätt på första försöket som krävs för ett nytt kort i en runda med `total` frågor. */
+export function cardTarget(total: number): number {
+  // Lite marginal så att t.ex. 0.7 × 10 = 7.000000000000001 inte avrundas upp till 8.
+  return Math.ceil(total * CARD_SHARE - 1e-9)
+}
+
+/** Vann rundan ett kort? */
+export const earnsCard = (firstTryCorrect: number, total: number) => total > 0 && firstTryCorrect >= cardTarget(total)
