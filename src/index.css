@@ -811,6 +811,123 @@ button:disabled {
   min-width: 0;
 }
 
+/* ---------- Bonuskort (hemliga kort på barn familjen känner) ---------- */
+.bonus-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  padding: 8px 6px 6px;
+  border-radius: 16px;
+  border: 4px solid #b69cff;
+  /* Tatamimatta: ljusgröna och beige mattor bredvid varandra. */
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.15), rgba(0, 0, 0, 0.08)),
+    repeating-linear-gradient(90deg, #cfe3a6 0 25%, #e9dcb4 25% 50%);
+  box-shadow:
+    0 5px 0 rgba(43, 34, 80, 0.2),
+    0 0 12px rgba(155, 92, 255, 0.45);
+  overflow: hidden;
+}
+
+.outfit-gymnastik.bonus-card {
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.15), rgba(0, 0, 0, 0.08)),
+    repeating-linear-gradient(90deg, #bfe0ff 0 25%, #d7ecff 25% 50%);
+}
+
+.bonus-icon {
+  position: absolute;
+  top: 4px;
+  left: 6px;
+  font-size: 18px;
+  line-height: 1;
+}
+
+.bonus-label {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  z-index: 1;
+  padding: 1px 5px;
+  border-radius: 6px;
+  background: linear-gradient(135deg, #c9b8ff, #9b5cff);
+  color: white;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.bonus-card .outfit {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  filter: drop-shadow(0 3px 0 rgba(0, 0, 0, 0.15));
+}
+
+/* Baksidan: mörklila rubrikfält (mörkblått för gymnastik, som dräkten). */
+.bonus-back {
+  --shirt: #4b2aa8;
+  --shirt-ink: #ffffff;
+}
+
+.bonus-back.outfit-gymnastik {
+  --shirt: #1b2a6b;
+}
+
+.new-sticker-bonus .bonus-card {
+  width: 170px;
+}
+
+.new-sticker-bonus .player-name {
+  font-size: 17px;
+}
+
+.new-sticker-hint {
+  max-width: 300px;
+  margin-bottom: 4px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: #ffe58a;
+  font-size: 15px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.flip-front .bonus-card {
+  height: 100%;
+  padding: 14px 12px 12px;
+  border-width: 6px;
+  border-radius: 22px;
+}
+
+.flip-front .bonus-icon {
+  top: 10px;
+  left: 12px;
+  font-size: 30px;
+}
+
+.flip-front .bonus-label {
+  top: 12px;
+  right: 12px;
+  padding: 3px 9px;
+  border-radius: 10px;
+  font-size: 15px;
+}
+
+.flip-front .bonus-card .player-name {
+  font-size: 22px;
+  padding: 6px;
+  border-radius: 12px;
+}
+
+.album-tab-bonus.active {
+  background: #ffe58a;
+}
+
 /* ---------- Album ---------- */
 .album {
   display: grid;

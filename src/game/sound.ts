@@ -119,6 +119,12 @@ export const sounds = {
     ;[523, 659, 784, 1047, 1319].forEach((f) => tone(f, 2.8, 1.6, 'triangle', 0.07))
     setTimeout(() => applause(4.5, 34), 2600)
   },
+  /** Ett hemligt bonuskort: ett magiskt "pling-pling" uppåt och lite applåder. */
+  bonus: () => {
+    ;[784, 988, 1175, 1568, 1976, 2349].forEach((f, i) => tone(f, i * 0.08, 0.25, 'sine', 0.09))
+    tone(2637, 0.55, 0.5, 'triangle', 0.06)
+    applause(2, 16)
+  },
   /** Startpaketet rivs upp: ett "swoosh" uppåt. */
   packOpen: () => {
     tone(300, 0, 0.35, 'sawtooth', 0.05, 1600)

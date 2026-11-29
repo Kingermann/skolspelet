@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { starsFor } from '../game/constants'
-import { celebrateRound } from '../game/celebrate'
+import { celebrateCard, celebrateRound } from '../game/celebrate'
 import { sounds } from '../game/sound'
 import type { RoundRewards, Sticker } from '../game/stickers'
 import { Header } from './Header'
@@ -13,6 +13,7 @@ const NEW_LABEL: Record<Sticker['kind'], string> = {
   player: 'Nytt fotbollskort! ⚽',
   animal: 'Nytt djurkort! 🐾',
   emoji: 'Nytt klistermärke!',
+  bonus: '🎁 Hemligt bonuskort!',
 }
 
 interface Props {
@@ -22,6 +23,8 @@ interface Props {
   sticker: Sticker | null
   /** Ett album blev fullt: helskärmsfesten öppnas en stund efter att resultatet har visats. */
   unlock: RoundRewards['unlock']
+  /** Det första bonuskortet: då berättar vi att det finns en hemlig bonusflik. */
+  firstBonus: boolean
   /** Barnets namn, till festen. */
   name: string
   /** Det man missade och bör öva mer på (t.ex. läxglosor). */
@@ -31,9 +34,10 @@ interface Props {
   onAlbum: () => void
 }
 
-export function Result({ firstTryCorrect, total, sticker, unlock, name, practiceMore, onAgain, onHome, onAlbum }: Props) {
+export function Result({ firstTryCorrect, total, sticker, unlock, firstBonus, name, practiceMore, onAgain, onHome, onAlbum }: Props) {
   const stars = starsFor(firstTryCorrect, total)
   const hasSticker = sticker !== null
+  const isBonus = sticker?.kind === 'bonus'
   const [partyOpen, setPartyOpen] = useState(false)
 
   // Festen kommer när man har hunnit se stjärnorna (och klistermärket, om det blev något).
@@ -46,12 +50,19 @@ export function Result({ firstTryCorrect, total, sticker, unlock, name, practice
   useEffect(() => {
     sounds.fanfare()
     const stopFireworks = celebrateRound(stars)
-    const t = hasSticker ? setTimeout(sounds.sticker, 1600) : undefined
+    // Ett bonuskort är en överraskning: eget ljud och en extra guldsmäll när det dyker upp.
+    const reveal = isBonus
+      ? () => {
+          sounds.bonus()
+          celebrateCard()
+        }
+      : sounds.sticker
+    const t = hasSticker ? setTimeout(reveal, 1600) : undefined
     return () => {
       clearTimeout(t)
       stopFireworks()
     }
-  }, [stars, hasSticker])
+  }, [stars, hasSticker, isBonus])
 
   return (
     <div className="screen">
@@ -79,10 +90,9 @@ export function Result({ firstTryCorrect, total, sticker, unlock, name, practice
           </div>
         )}
         {sticker ? (
-          <div className="new-sticker">
-            <span className="new-sticker-label">
-              {NEW_LABEL[sticker.kind]}
-            </span>
+          <div className={`new-sticker ${isBonus ? 'new-sticker-surprise' : ''}`}>
+            <span className="new-sticker-label">{NEW_LABEL[sticker.kind]}</span>
+            {firstBonus && <span className="new-sticker-hint">Du har hittat en hemlig bonusflik i albumet!</span>}
             <button className={`new-sticker-btn new-sticker-${sticker.kind}`} onClick={onAlbum} aria-label="Visa albumet">
               <StickerView sticker={sticker} />
             </button>

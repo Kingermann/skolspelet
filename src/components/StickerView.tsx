@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { tap } from './tap'
 import { sounds } from '../game/sound'
 import { HABITATS, type AnimalSticker } from '../game/animals'
+import { OUTFITS, type BonusSticker } from '../game/bonus'
+import { OutfitView } from './Outfits'
 import { shirtLabel, STATS_DATE, type CardSticker, type PlayerSticker, type Sticker } from '../game/stickers'
 
 /** En enkel fotbollströja sedd bakifrån: text över axlarna och nummer, som på en riktig rygg. */
@@ -168,10 +170,37 @@ function AnimalCardBack({ animal }: { animal: AnimalSticker }) {
   )
 }
 
-/** Visar ett klistermärke: en emoji, ett fotbollskort eller ett djurkort. */
+/** Framsidan på ett bonuskort: dräkten på en tatamimatta. */
+function BonusCard({ card }: { card: BonusSticker }) {
+  return (
+    <div className={`bonus-card outfit-${card.outfit}`}>
+      <span className="bonus-icon" aria-hidden>
+        {OUTFITS[card.outfit].icon}
+      </span>
+      <span className="bonus-label">Bonus</span>
+      <OutfitView card={card} />
+      <span className="player-name">{card.name}</span>
+    </div>
+  )
+}
+
+/** Baksidan på ett bonuskort: bara fakta om sporten, inget som pekar ut barnet. */
+function BonusCardBack({ card }: { card: BonusSticker }) {
+  const outfit = OUTFITS[card.outfit]
+  const rows: [string, string][] = [['Sport', outfit.sport]]
+  if (card.facts.grade) rows.push(['Grad', card.facts.grade])
+  return (
+    <div className={`player-back bonus-back outfit-${card.outfit}`}>
+      <CardBack big={outfit.icon} name={card.name} sub={outfit.sport} rows={rows} funFact={card.facts.funFact} footRight="🎁 Bonuskort" />
+    </div>
+  )
+}
+
+/** Visar ett klistermärke: en emoji, ett fotbollskort, ett djurkort eller ett bonuskort. */
 export function StickerView({ sticker }: { sticker: Sticker }) {
   if (sticker.kind === 'player') return <PlayerCard player={sticker} />
   if (sticker.kind === 'animal') return <AnimalCard animal={sticker} />
+  if (sticker.kind === 'bonus') return <BonusCard card={sticker} />
   return <span className="emoji-sticker">{sticker.emoji}</span>
 }
 
@@ -185,7 +214,7 @@ export function MissingPlayerCard() {
   )
 }
 
-/** Ett tomt djurkort i albumet. */
+/** Ett tomt djur- eller bonuskort i albumet. */
 export function MissingAnimalCard() {
   return (
     <div className="animal-card animal-card-missing">
@@ -197,7 +226,7 @@ export function MissingAnimalCard() {
 
 /** Tom lucka för ett kort man inte har fått än. */
 export function MissingCard({ kind }: { kind: CardSticker['kind'] }) {
-  return kind === 'animal' ? <MissingAnimalCard /> : <MissingPlayerCard />
+  return kind === 'player' ? <MissingPlayerCard /> : <MissingAnimalCard />
 }
 
 /**
@@ -258,7 +287,9 @@ export function CardViewer({ card: shown, onClose }: { card: CardSticker; onClos
             <StickerView sticker={shown} />
           </div>
           <div className="flip-face flip-back" aria-hidden={!flipped}>
-            {shown.kind === 'player' ? <PlayerCardBack player={shown} /> : <AnimalCardBack animal={shown} />}
+            {shown.kind === 'player' && <PlayerCardBack player={shown} />}
+            {shown.kind === 'animal' && <AnimalCardBack animal={shown} />}
+            {shown.kind === 'bonus' && <BonusCardBack card={shown} />}
           </div>
         </div>
       </div>

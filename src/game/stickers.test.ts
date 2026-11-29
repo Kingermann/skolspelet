@@ -16,7 +16,9 @@ import {
   STATS_DATE,
   type Album,
   type EmojiSticker,
+  ownedBonus,
 } from './stickers'
+import { BONUS, BONUS_CHANCE, type BonusSticker } from './bonus'
 
 describe('klistermärken', () => {
   it('alla har olika id', () => {
@@ -68,8 +70,8 @@ describe('upplåsning och utdelning', () => {
 
   it('delar bara ut nya klistermärken ur upplåsta album', () => {
     for (let i = 0; i < 200; i++) {
-      expect(pickSticker(['a1'], albums)?.id).toMatch(/^(a2|b1)$/)
-      expect(pickSticker(['a1', 'a2', 'b1', 'c1'], albums)?.id).toBe('c2')
+      expect(pickSticker(['a1'], albums, [])?.id).toMatch(/^(a2|b1)$/)
+      expect(pickSticker(['a1', 'a2', 'b1', 'c1'], albums, [])?.id).toBe('c2')
     }
   })
 
@@ -77,13 +79,13 @@ describe('upplåsning och utdelning', () => {
     // Sektion a har två kvar och b ett – ändå ska b komma ungefär hälften av gångerna.
     let b = 0
     const rounds = 4000
-    for (let i = 0; i < rounds; i++) if (pickSticker([], albums)?.id === 'b1') b++
+    for (let i = 0; i < rounds; i++) if (pickSticker([], albums, [])?.id === 'b1') b++
     expect(b / rounds).toBeGreaterThan(0.45)
     expect(b / rounds).toBeLessThan(0.55)
   })
 
   it('ger inget alls när allt är samlat', () => {
-    expect(pickSticker(['a1', 'a2', 'b1', 'c1', 'c2'], albums)).toBeNull()
+    expect(pickSticker(['a1', 'a2', 'b1', 'c1', 'c2'], albums, [])).toBeNull()
     expect(pickSticker(ALL_STICKERS.map((s) => s.id))).toBeNull()
   })
 
@@ -93,7 +95,7 @@ describe('upplåsning och utdelning', () => {
   })
 
   it('i spelet: alla album tillsammans är alla klistermärken', () => {
-    expect(ALBUMS.flatMap(albumStickers)).toEqual(ALL_STICKERS)
+    expect([...ALBUMS.flatMap(albumStickers), ...BONUS]).toEqual(ALL_STICKERS)
   })
 })
 
@@ -115,13 +117,13 @@ describe('upplåsningsfest och startpaket', () => {
   const ids = (list: Sticker[]) => list.map((s) => s.id)
 
   it('vanlig runda: bara ett klistermärke', () => {
-    expect(roundRewards([], albums)).toMatchObject({ unlock: null })
-    expect(roundRewards([], albums).sticker).not.toBeNull()
+    expect(roundRewards([], albums, [])).toMatchObject({ unlock: null })
+    expect(roundRewards([], albums, []).sticker).not.toBeNull()
   })
 
   it('sista klistermärket i album 1 ger fest och startpaket ur album 2', () => {
     for (let i = 0; i < 100; i++) {
-      const r = roundRewards(['a1'], albums)
+      const r = roundRewards(['a1'], albums, [])
       expect(r.sticker?.id).toBe('a2')
       expect(r.unlock).toMatchObject({ completed: 1, next: 2 })
       const pack = ids(r.unlock?.pack ?? [])
@@ -135,16 +137,16 @@ describe('upplåsningsfest och startpaket', () => {
 
   it('den som redan hade ett fullt album får festen direkt, utan vanligt klistermärke', () => {
     expect(freshlyUnlocked(['a1', 'a2'], albums)?.album.number).toBe(2)
-    const r = roundRewards(['a1', 'a2'], albums)
+    const r = roundRewards(['a1', 'a2'], albums, [])
     expect(r.sticker).toBeNull()
     expect(r.unlock?.next).toBe(2)
   })
 
   it('festen kommer bara en gång', () => {
-    const r = roundRewards(['a1'], albums)
+    const r = roundRewards(['a1'], albums, [])
     const after = ['a1', 'a2', ...ids(r.unlock?.pack ?? [])]
     expect(freshlyUnlocked(after, albums)).toBeUndefined()
-    expect(roundRewards(after, albums).unlock).toBeNull()
+    expect(roundRewards(after, albums, []).unlock).toBeNull()
   })
 
   it('startpaketet tar emojis när korten inte räcker och aldrig något man redan har', () => {
@@ -160,6 +162,61 @@ describe('upplåsningsfest och startpaket', () => {
     expect(r.unlock?.next).toBe(2)
     expect(r.unlock?.pack.every((s) => s.kind !== 'emoji')).toBe(true)
     expect(r.unlock?.pack).toHaveLength(3)
+  })
+})
+
+describe('hemliga bonuskort', () => {
+  const emoji = (id: string): Sticker => ({ kind: 'emoji', id, emoji: id })
+  const bonusCard = (id: string): BonusSticker => ({ kind: 'bonus', id, name: id, outfit: 'karate', facts: { funFact: 'x.' } })
+  const albums: Album[] = [
+    { number: 1, sections: [{ title: 'a', stickers: [emoji('a1'), emoji('a2')] }] },
+    { number: 2, sections: [{ title: 'c', stickers: [emoji('c1')] }] },
+  ]
+  const bonus = [bonusCard('x1'), bonusCard('x2')]
+
+  it('kommer ungefär så ofta som BONUS_CHANCE säger', () => {
+    let hits = 0
+    const rounds = 6000
+    for (let i = 0; i < rounds; i++) if (pickSticker([], albums, bonus)?.kind === 'bonus') hits++
+    expect(hits / rounds).toBeGreaterThan(BONUS_CHANCE - 0.03)
+    expect(hits / rounds).toBeLessThan(BONUS_CHANCE + 0.03)
+  })
+
+  it('räknas inte in i albumen: pokal och upplåsning bryr sig inte om bonus', () => {
+    const p = albumProgress(['a1', 'a2', 'x1'], albums)
+    expect(p.map((x) => [x.owned, x.total, x.complete, x.unlocked])).toEqual([
+      [2, 2, true, true],
+      [0, 1, false, true],
+    ])
+  })
+
+  it('när albumen är fulla kommer resten av bonuskorten, sedan inget', () => {
+    expect(pickSticker(['a1', 'a2', 'c1', 'x1'], albums, bonus)?.id).toBe('x2')
+    expect(pickSticker(['a1', 'a2', 'c1', 'x1', 'x2'], albums, bonus)).toBeNull()
+  })
+
+  it('ger aldrig ett bonuskort man redan har', () => {
+    for (let i = 0; i < 300; i++) expect(pickSticker(['x1'], albums, bonus)?.id).not.toBe('x1')
+  })
+
+  it('första bonuskortet märks, så att resultatskärmen kan visa överraskningen', () => {
+    for (let i = 0; i < 300; i++) {
+      const first = roundRewards(['a1', 'a2', 'c1'], albums, bonus)
+      expect(first.firstBonus).toBe(true)
+      const second = roundRewards(['a1', 'a2', 'c1', 'x1'], albums, bonus)
+      expect(second.firstBonus).toBe(false)
+    }
+    expect(ownedBonus(['x1', 'x1', 'a1'], bonus)).toBe(1)
+  })
+})
+
+describe('bonuskort i spelet', () => {
+  it.each(BONUS)('$name har bara förnamn och initial, och fakta om sporten som får plats', (b) => {
+    expect(b.name).toMatch(/^\p{Lu}\p{Ll}+ \p{Lu}$/u)
+    expect(b.facts.funFact.length).toBeLessThanOrEqual(120)
+    expect(b.facts.funFact).toMatch(/[.!]$/)
+    if (b.outfit === 'gymnastik') expect(b.leotard).toBeDefined()
+    else expect(b.belt).toBeDefined()
   })
 })
 

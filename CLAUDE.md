@@ -60,7 +60,7 @@ håller allt state i `useState` och väljer skärm med en `Screen`-union
 - `src/game/` – övrigt gemensamt: `constants.ts` (rundlängd, stjärngränser), `gameSettings.ts`
   (context för antal frågor), `grades.ts` / `levels.ts` (årskurs- och nivåval), `sound.ts`
   (Web Audio), `speech.ts` (talsyntes, används av Engelska), `celebrate.ts` (konfetti),
-  `stickers.ts` (klistermärken i album – `ALBUMS` med sektioner; album N låses upp när N−1 är fullt eller när man redan har något i det, räknat ur profilens `album` utan nytt sparfält; `pickSticker` ger varje sektion med något kvar lika chans och `null` när allt är samlat. `roundRewards` = rundans klistermärke + startpaket (3 kort, helst ett per kortsektion) när ett album blir fullt eller när ett nytt album har tillkommit för den som redan var klar; `App.finish` sparar alla id:n och `Result` öppnar `UnlockCelebration` (helskärm: pokal → paket → kort → till albumet). Dev-läget har knappar i albumet för att fylla/tömma (`import.meta.env.DEV`, följer inte med i bygget). Fotbollsspelare: land på tröjan, `facts` för baksidan som visas när man trycker på kortet i albumet – `CardViewer` i `StickerView.tsx`; siffrorna är kollade nov 2026 och blir gamla), `legends.ts` (album 2: legender, `legend: true` = guldkant + LEGEND-etikett), `animals.ts` (djurkort från album 2: bild i `public/animals/` = Noto Emoji 3D, nedskalad till 384 px, bakgrund efter `habitat`, fakta på baksidan), `random.ts`.
+  `stickers.ts` (klistermärken i album – `ALBUMS` med sektioner; album N låses upp när N−1 är fullt eller när man redan har något i det, räknat ur profilens `album` utan nytt sparfält; `pickSticker` ger varje sektion med något kvar lika chans och `null` när allt är samlat. `roundRewards` = rundans klistermärke + startpaket (3 kort, helst ett per kortsektion) när ett album blir fullt eller när ett nytt album har tillkommit för den som redan var klar; `App.finish` sparar alla id:n och `Result` öppnar `UnlockCelebration` (helskärm: pokal → paket → kort → till albumet). Dev-läget har knappar i albumet för att fylla/tömma (`import.meta.env.DEV`, följer inte med i bygget). Fotbollsspelare: land på tröjan, `facts` för baksidan som visas när man trycker på kortet i albumet – `CardViewer` i `StickerView.tsx`; siffrorna är kollade nov 2026 och blir gamla), `bonus.ts` (hemliga bonuskort utanför albumen: `pickSticker` ger ett med chansen `BONUS_CHANCE`, och alltid när albumen är fulla; påverkar inte pokaler/upplåsning; fliken "🎁 Bonus" syns först efter första kortet; dräkterna i `components/Outfits.tsx`; bara förnamn + initial, inget som pekar ut barnet), `legends.ts` (album 2: legender, `legend: true` = guldkant + LEGEND-etikett), `animals.ts` (djurkort från album 2: bild i `public/animals/` = Noto Emoji 3D, nedskalad till 384 px, bakgrund efter `habitat`, fakta på baksidan), `random.ts`.
 - `src/components/` – gemensamma skärmar: `Menus.tsx` (start + album), `GradeScreen`, `LevelScreen`,
   `Result`, `SettingsScreen`, `Progress`, `Header`, `StickerView`.
 - `src/index.css` – all styling, färgvariabler överst.
@@ -109,16 +109,16 @@ håller allt state i `useState` och väljer skärm med en `Screen`-union
 - GitHub Pages delar origin (`<användare>.github.io`) mellan kontots alla projekt, och därmed
   localStorage. Ingen kod från tredje part får finnas på någon av kontots Pages-sidor.
 
-## Status (senast uppdaterad 2026-11-28)
+## Status (senast uppdaterad 2026-11-29)
 
 Byggt 24–25 nov 2026: Matte → MVP med album → fotbollskort/konfetti → textuppgifter → kategorisystem
 + Geografi (karta) → nivåer → flaggquiz → inställning för antal frågor → säkerhet/CSP → GitHub Pages
 → Svenska (rättstavning) → Engelska (glosor) → hemskärmsikon → profiler och sparande → läxglosor i Engelska → säkerhet (talsyntes) → nya mattemoment:
-bråk, ekvationer, klockan, mönster, procent (26 nov) → album 2 med legender, djurkort och upplåsningsfest (28 nov). Lgr22 anger bara stadier; fördelningen per årskurs är vårt förslag.
+bråk, ekvationer, klockan, mönster, procent (26 nov) → album 2 med legender, djurkort och upplåsningsfest (28 nov) → hemliga bonuskort (29 nov). Lgr22 anger bara stadier; fördelningen per årskurs är vårt förslag.
 Layouten är mätt så att ✓ syns utan scroll på iPhone SE (667 px), iPhone 14 och iPad.
 
 Idéer för nästa steg (se även README):
 - Geografi: huvudstäder i Europa, Sveriges landskap, omvänt flaggquiz, "fyll hela kartan"
 - Matte: decimaltal och negativa tal som egna moment, former, omkrets/area, enheter, medelvärde; textuppgifter för bråk och ekvationer
 - Uppläsning av frågor (talsyntesen finns redan i `src/game/speech.ts`)
-- Album 3: nya djur (insekter, fåglar, svenska djur) + nya kort; egna kort på kompisar/tränare (väntar på namn och fakta från familjen)
+- Album 3: nya djur (insekter, fåglar, svenska djur) + nya kort; fler bonuskort

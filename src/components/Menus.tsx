@@ -1,7 +1,19 @@
 import { useState } from 'react'
 import type { Category } from '../categories/types'
 import type { Profile } from '../game/profiles'
-import { ALBUMS, albumProgress, albumStickers, currentAlbum, trophies, type Album, type AlbumSection, type CardSticker } from '../game/stickers'
+import { BONUS } from '../game/bonus'
+import {
+  ALBUMS,
+  albumProgress,
+  albumStickers,
+  currentAlbum,
+  ownedBonus,
+  trophies,
+  type AlbumProgress,
+  type AlbumSection,
+  type CardSticker,
+  type Sticker,
+} from '../game/stickers'
 import { Header } from './Header'
 import { CardViewer, MissingCard, StickerView } from './StickerView'
 import { tap } from './tap'
@@ -59,9 +71,13 @@ function albumBadge(collected: string[]): string {
 
 // ---------- Album ----------
 
+/** Bonuskorten visas som en egen sektion under fliken "🎁 Bonus". */
+const BONUS_SECTION: AlbumSection = { title: '🎁 Hemliga bonuskort', stickers: BONUS }
+
 /**
  * Albumet: en flik per album (när det finns fler än ett). Ett låst album visas med hänglås och
  * tomma luckor, så att man ser vad man samlar mot. Man börjar på albumet man håller på med.
+ * Fliken "🎁 Bonus" finns bara när man har fått minst ett bonuskort – den är en överraskning.
  */
 interface AlbumProps {
   album: string[]
@@ -73,8 +89,10 @@ interface AlbumProps {
 
 export function AlbumScreen({ album, name, onBack, onDevSetAlbum }: AlbumProps) {
   const progress = albumProgress(album)
-  const [shownNumber, setShownNumber] = useState(() => currentAlbum(progress).album.number)
-  const shown = progress.find((p) => p.album.number === shownNumber) ?? progress[0]
+  const bonusOwned = ownedBonus(album)
+  const [tab, setTab] = useState<number | 'bonus'>(() => currentAlbum(progress).album.number)
+  const showBonus = tab === 'bonus' && bonusOwned > 0
+  const shown = progress.find((p) => p.album.number === tab) ?? currentAlbum(progress)
   const previous = progress[progress.indexOf(shown) - 1]
   // Kortet som visas förstorat och vänt, om man har tryckt på ett.
   const [open, setOpen] = useState<CardSticker | null>(null)
@@ -82,28 +100,81 @@ export function AlbumScreen({ album, name, onBack, onDevSetAlbum }: AlbumProps) 
   return (
     <div className="screen">
       <Header onBack={onBack}>
-        <span className="chip">
-          {shown.owned} / {shown.total}
-        </span>
+        <span className="chip">{showBonus ? `${bonusOwned} / ${BONUS.length}` : `${shown.owned} / ${shown.total}`}</span>
       </Header>
       <h2 className="question-title">📒 Mitt album</h2>
-      {progress.length > 1 && (
+      {(progress.length > 1 || bonusOwned > 0) && (
         <div className="album-tabs" role="tablist">
           {progress.map((p) => (
             <button
               key={p.album.number}
               role="tab"
-              aria-selected={p === shown}
-              className={`album-tab ${p === shown ? 'active' : ''}`}
-              onClick={tap(() => setShownNumber(p.album.number))}
+              aria-selected={!showBonus && p === shown}
+              className={`album-tab ${!showBonus && p === shown ? 'active' : ''}`}
+              onClick={tap(() => setTab(p.album.number))}
             >
               Album {p.album.number} {p.complete ? '🏆' : p.unlocked ? '' : '🔒'}
             </button>
           ))}
+          {bonusOwned > 0 && (
+            <button
+              role="tab"
+              aria-selected={showBonus}
+              className={`album-tab album-tab-bonus ${showBonus ? 'active' : ''}`}
+              onClick={tap(() => setTab('bonus'))}
+            >
+              🎁 Bonus
+            </button>
+          )}
         </div>
       )}
+      {showBonus ? (
+        <AlbumSectionView section={BONUS_SECTION} album={album} onOpen={setOpen} />
+      ) : (
+        <AlbumPage shown={shown} previous={previous} album={album} onOpen={setOpen} onReplay={() => setReplay(true)} />
+      )}
+      {open && <CardViewer card={open} onClose={() => setOpen(null)} />}
+      {replay && (
+        <UnlockCelebration
+          name={name}
+          completed={shown.album.number}
+          next={shown.album.number + 1}
+          pack={[]}
+          onAlbum={() => setReplay(false)}
+          onClose={() => setReplay(false)}
+        />
+      )}
+      {/* import.meta.env.DEV gör att knapparna inte ens följer med i den publicerade versionen. */}
+      {import.meta.env.DEV && onDevSetAlbum && (
+        <DevAlbumTools
+          album={album}
+          label={showBonus ? 'bonus' : `album ${shown.album.number}`}
+          stickers={showBonus ? BONUS : albumStickers(shown.album)}
+          onSet={onDevSetAlbum}
+        />
+      )}
+    </div>
+  )
+}
+
+/** Ett albums sida: knapp för att se firandet igen, hänglås om det är låst, och sektionerna. */
+function AlbumPage({
+  shown,
+  previous,
+  album,
+  onOpen,
+  onReplay,
+}: {
+  shown: AlbumProgress
+  previous?: AlbumProgress
+  album: string[]
+  onOpen: (card: CardSticker) => void
+  onReplay: () => void
+}) {
+  return (
+    <>
       {shown.complete && (
-        <button className="album-replay" onClick={tap(() => setReplay(true))}>
+        <button className="album-replay" onClick={tap(onReplay)}>
           🎉 Se firandet igen
         </button>
       )}
@@ -120,23 +191,10 @@ export function AlbumScreen({ album, name, onBack, onDevSetAlbum }: AlbumProps) 
       )}
       <div className={shown.unlocked ? '' : 'album-locked'}>
         {shown.album.sections.map((section) => (
-          <AlbumSectionView key={section.title} section={section} album={album} onOpen={setOpen} />
+          <AlbumSectionView key={section.title} section={section} album={album} onOpen={onOpen} />
         ))}
       </div>
-      {open && <CardViewer card={open} onClose={() => setOpen(null)} />}
-      {replay && (
-        <UnlockCelebration
-          name={name}
-          completed={shown.album.number}
-          next={shown.album.number + 1}
-          pack={[]}
-          onAlbum={() => setReplay(false)}
-          onClose={() => setReplay(false)}
-        />
-      )}
-      {/* import.meta.env.DEV gör att knapparna inte ens följer med i den publicerade versionen. */}
-      {import.meta.env.DEV && onDevSetAlbum && <DevAlbumTools album={album} shown={shown.album} onSet={onDevSetAlbum} />}
-    </div>
+    </>
   )
 }
 
@@ -186,18 +244,30 @@ function AlbumSectionView({
 }
 
 /** Bara i dev-läget: fyll eller töm albumet för att prova upplåsningsfesten utan att spela 60 rundor. */
-function DevAlbumTools({ album, shown, onSet }: { album: string[]; shown: Album; onSet: (album: string[]) => void }) {
-  const missing = albumStickers(shown)
-    .map((s) => s.id)
-    .filter((id) => !album.includes(id))
+function DevAlbumTools({
+  album,
+  label,
+  stickers,
+  onSet,
+}: {
+  album: string[]
+  label: string
+  stickers: Sticker[]
+  onSet: (album: string[]) => void
+}) {
+  const missing = stickers.map((s) => s.id).filter((id) => !album.includes(id))
+  const bonusLeft = BONUS.filter((b) => !album.includes(b.id))
   return (
     <div className="dev-tools">
-      <strong>🛠 Dev: album {shown.number}</strong>
+      <strong>🛠 Dev: {label}</strong>
       <button disabled={missing.length < 2} onClick={() => onSet([...album, ...missing.slice(1)])}>
         Fyll utom ett
       </button>
       <button disabled={missing.length === 0} onClick={() => onSet([...album, ...missing])}>
         Fyll helt
+      </button>
+      <button disabled={bonusLeft.length === 0} onClick={() => onSet([...album, bonusLeft[0].id])}>
+        Ge ett bonuskort
       </button>
       <button onClick={() => onSet([])}>Töm alla album</button>
     </div>

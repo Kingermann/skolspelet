@@ -89,6 +89,11 @@ blir det stor fest: en pokal med barnets namn, fyrverkeri och ett **startpaket**
 Varje fullt album ger en 🏆 bredvid namnet, och i albumet finns knappen **Se firandet igen**.
 Har man samlat precis allt som finns står det på resultatskärmen – då är det dags för album 3!
 
+Ungefär var sjätte runda kan man i stället få ett **hemligt bonuskort**: kompisar i karate-,
+jujutsu- och gymnastikdräkt. Bonuskorten räknas inte in i albumen, och fliken **🎁 Bonus** i albumet
+dyker upp först när man har fått det första. Skriv bara förnamn och initial på bonuskorten –
+spelet är publikt.
+
 Vill ni prova festen själva: kör `npm run dev`, öppna albumet och använd knapparna längst ner
 (**Fyll utom ett** och spela sedan en runda). Knapparna finns bara i dev-läget.
 
@@ -126,6 +131,7 @@ Högst 50 glosor och 40 tecken per ord. Regler och gränser finns i
 | Legender i album 2 (fotbollskort med guldkant) | `src/game/legends.ts` |
 | Djurkort: vilka djur, fakta på baksidan och bilderna (en bild per djur i `public/animals/`) | `src/game/animals.ts` |
 | Upplåsningsfesten (texter, startpaketets storlek `STARTER_PACK_SIZE`, fanfaren `albumComplete`, guldkonfettin) | `src/components/UnlockCelebration.tsx`, `src/game/stickers.ts`, `src/game/sound.ts`, `src/game/celebrate.ts` |
+| Hemliga bonuskort: vilka barn, dräkt (karate/jujutsu/gymnastik), bältets färger, grad, "Kul att veta" och hur ofta de kommer (`BONUS_CHANCE`) | `src/game/bonus.ts` (dräkterna ritas i `src/components/Outfits.tsx`) |
 | Vilka album som finns och vad som ingår i varje (`ALBUMS`). Album 2 låses upp när album 1 är fullt. Lägg nya klistermärken i det senaste albumet, inte i ett som barnen redan har fyllt | `src/game/stickers.ts` |
 | Fakta på fotbollskortens baksida (klubb, landskamper, mål, "Kul att veta") och datumet på stämpeln (`STATS_DATE`) | `src/game/stickers.ts` |
 | Hur mycket konfetti det blir | `src/game/celebrate.ts` |

@@ -21,6 +21,7 @@ type Step = { name: 'trophy' } | { name: 'pack' } | { name: 'card'; index: numbe
 
 function newCardTitle(s: Sticker): string {
   if (s.kind === 'player') return s.legend ? 'Nytt legendkort!' : 'Nytt fotbollskort!'
+  if (s.kind === 'bonus') return 'Hemligt bonuskort!'
   return s.kind === 'animal' ? 'Nytt djurkort!' : 'Nytt klistermärke!'
 }
 

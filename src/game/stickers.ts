@@ -7,6 +7,7 @@
  */
 
 import { ANIMALS_2, type AnimalSticker } from './animals'
+import { BONUS, BONUS_CHANCE, type BonusSticker } from './bonus'
 import { LEGENDS } from './legends'
 import { randomOf, shuffle } from './random'
 
@@ -67,10 +68,10 @@ export interface PlayerSticker {
 /** Det som står på tröjans rygg ovanför numret. */
 export const shirtLabel = (p: PlayerSticker) => (p.shirtText ?? p.country).toLocaleUpperCase('sv')
 
-export type Sticker = EmojiSticker | PlayerSticker | AnimalSticker
+export type Sticker = EmojiSticker | PlayerSticker | AnimalSticker | BonusSticker
 
 /** Klistermärken som är riktiga kort, med en baksida man kan vända fram. */
-export type CardSticker = PlayerSticker | AnimalSticker
+export type CardSticker = PlayerSticker | AnimalSticker | BonusSticker
 
 const SWEDEN = { flag: '🇸🇪', country: 'Sverige', shirt: '#fecc02', numberColor: '#006aa7' }
 const SPAIN = { flag: '🇪🇸', country: 'Spanien', shirt: '#c60b1e', numberColor: '#ffc400' }
@@ -298,7 +299,8 @@ export const ALBUMS: Album[] = [
 
 export const albumStickers = (album: Album): Sticker[] => album.sections.flatMap((s) => s.stickers)
 
-export const ALL_STICKERS: Sticker[] = ALBUMS.flatMap(albumStickers)
+/** Allt som går att samla: albumen och de hemliga bonuskorten (bonus.ts). */
+export const ALL_STICKERS: Sticker[] = [...ALBUMS.flatMap(albumStickers), ...BONUS]
 
 export function stickerById(id: string): Sticker | undefined {
   return ALL_STICKERS.find((s) => s.id === id)
@@ -347,16 +349,23 @@ export function currentAlbum(progress: AlbumProgress[]): AlbumProgress {
 
 /**
  * Slumpa ett nytt klistermärke ur de upplåsta albumen – aldrig ett man redan har.
- * Varje sektion med något kvar är lika trolig (se `AlbumSection`).
+ * Varje sektion med något kvar är lika trolig (se `AlbumSection`). Ibland (`BONUS_CHANCE`)
+ * blir det i stället ett hemligt bonuskort, och alltid när albumen är fulla men bonus finns kvar.
  * `null` när man har samlat precis allt som finns i spelet.
  */
-export function pickSticker(collected: readonly string[], albums: Album[] = ALBUMS): Sticker | null {
+export function pickSticker(
+  collected: readonly string[],
+  albums: Album[] = ALBUMS,
+  bonus: readonly BonusSticker[] = BONUS,
+): Sticker | null {
   const have = new Set(collected)
+  const bonusLeft = bonus.filter((b) => !have.has(b.id))
+  if (bonusLeft.length > 0 && Math.random() < BONUS_CHANCE) return randomOf(bonusLeft)
   const groups = albumProgress(collected, albums)
     .filter((p) => p.unlocked)
     .flatMap((p) => p.album.sections.map((s) => s.stickers.filter((st) => !have.has(st.id))))
     .filter((g) => g.length > 0)
-  if (groups.length === 0) return null
+  if (groups.length === 0) return bonusLeft.length > 0 ? randomOf(bonusLeft) : null
   const pool = groups[Math.floor(Math.random() * groups.length)]
   return pool[Math.floor(Math.random() * pool.length)]
 }
@@ -404,20 +413,33 @@ export interface RoundRewards {
   sticker: Sticker | null
   /** Ett album blev fullt och nästa låstes upp: firas med en helskärmsfest och ett startpaket. */
   unlock: { completed: number; next: number; pack: Sticker[] } | null
+  /** Rundans klistermärke är det första bonuskortet – då dyker bonusfliken upp i albumet. */
+  firstBonus: boolean
 }
 
 /**
  * Vad man får efter en runda: ett klistermärke, och om albumet blev fullt även ett startpaket
  * ur nästa album. Har man redan ett fullt album när ett nytt kommer till spelet, blir det fest direkt.
  */
-export function roundRewards(collected: readonly string[], albums: Album[] = ALBUMS): RoundRewards {
+export function roundRewards(
+  collected: readonly string[],
+  albums: Album[] = ALBUMS,
+  bonus: readonly BonusSticker[] = BONUS,
+): RoundRewards {
   const waiting = freshlyUnlocked(collected, albums)
-  const sticker = waiting ? null : pickSticker(collected, albums)
+  const sticker = waiting ? null : pickSticker(collected, albums, bonus)
+  const firstBonus = sticker?.kind === 'bonus' && !bonus.some((b) => collected.includes(b.id))
   const after = sticker ? [...collected, sticker.id] : collected
   const fresh = freshlyUnlocked(after, albums)
-  if (!fresh) return { sticker, unlock: null }
+  if (!fresh) return { sticker, unlock: null, firstBonus }
   return {
     sticker,
     unlock: { completed: fresh.album.number - 1, next: fresh.album.number, pack: starterPack(after, fresh.album) },
+    firstBonus,
   }
+}
+
+/** Bonuskorten man har fått – fliken "🎁 Bonus" syns först när det finns minst ett. */
+export function ownedBonus(collected: readonly string[], bonus: readonly BonusSticker[] = BONUS): number {
+  return bonus.filter((b) => collected.includes(b.id)).length
 }
