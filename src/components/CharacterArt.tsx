@@ -1,5 +1,4 @@
-import type { ReactNode } from 'react'
-import { ART_HULK } from './art/hulk'
+import { CHARACTER_ART } from './art'
 
 /**
  * Egna tecknade bilder till seriefigurerna. Figurerna själva är upphovsrättsskyddade, så
@@ -8,14 +7,8 @@ import { ART_HULK } from './art/hulk'
  * Alla bilder ritas i viewBox 0 0 100 100.
  */
 
-const ART: Record<string, () => ReactNode> = {
-  ...ART_HULK,
-}
-/** Finns det en tecknad bild för figuren? */
-export const hasCharacterArt = (id: string) => id in ART
-
 export function CharacterArt({ id }: { id: string }) {
-  const Art = ART[id]
+  const Art = CHARACTER_ART[id]
   return (
     <svg className="character-art" viewBox="0 0 100 100" aria-hidden>
       <Art />

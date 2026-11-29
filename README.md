@@ -129,6 +129,7 @@ Högst 50 glosor och 40 tecken per ord. Regler och gränser finns i
 | Bilderna man kan välja till sin profil | `src/game/avatars.ts` |
 | Klistermärken och fotbollsspelare | `src/game/stickers.ts` |
 | Seriefigurer i album 2 (Sonic, Disney, Marvel, DC, Stitch, KPop Demon Hunters): fakta, symbol, färg och egen teckning (`image`) | `src/game/characters.ts` |
+| Seriefigurernas tecknade bilder (en per figur – något figuren är känd för, aldrig figuren själv) | `src/components/art/` (listan i `index.ts`) |
 | Djurkort: vilka djur, fakta på baksidan och bilderna (en bild per djur i `public/animals/`) | `src/game/animals.ts` |
 | Upplåsningsfesten (texter, startpaketets storlek `STARTER_PACK_SIZE`, fanfaren `albumComplete`, guldkonfettin) | `src/components/UnlockCelebration.tsx`, `src/game/stickers.ts`, `src/game/sound.ts`, `src/game/celebrate.ts` |
 | Hemliga bonuskort: vilka barn, dräkt (karate/jujutsu/gymnastik), bältets färger, grad, "Kul att veta" och hur ofta de kommer (`BONUS_CHANCE`) | `src/game/bonus.ts` (dräkterna ritas i `src/components/Outfits.tsx`) |

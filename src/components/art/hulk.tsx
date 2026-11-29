@@ -1,11 +1,9 @@
-import type { ReactNode } from 'react'
-
 /** Marvel: Hulken. Se CharacterArt.tsx för reglerna. */
 
 const OUTLINE = '#1f3d1f'
 
 /** Hulken: en jättestor grön knytnäve som slår sönder marken. */
-function HulkFist() {
+export function HulkFist() {
   return (
     <>
       {/* Fartstreck ovanför */}
@@ -66,5 +64,3 @@ function HulkFist() {
     </>
   )
 }
-
-export const ART_HULK: Record<string, () => ReactNode> = { hulken: HulkFist }
