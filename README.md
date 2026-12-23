@@ -39,6 +39,12 @@ fotbollskort och klistermärken!
 
   Lätt = stora och kända länder, Medel = lite mindre länder, Svår = små och kluriga länder.
   I flaggquizet blir felalternativen på Medel och Svår flaggor som liknar den rätta.
+- **🏰 Historia** – välj spelläge, årskurs och nivå. Just nu finns årskurs 4 (vikingar och medeltid).
+  - **❓ Quiz** – fyra svar. Efter varje fråga kommer "Visste du?", och man trycker själv på Nästa.
+  - **⏳ Tidslinjen** – tryck på 3, 4 eller 5 saker i rätt ordning, äldst först.
+
+  🔊 läser upp frågan, om enheten har en svensk röst. Innehållet följer Lgr22, som bara anger
+  åk 1–3 och 4–6 – fördelningen per årskurs är vårt förslag.
 
 ## Starta spelet
 
@@ -127,6 +133,8 @@ Högst 50 glosor och 40 tecken per ord. Regler och gränser finns i
 | **Engelska:** glosor per årskurs och område, och förväxlingsord | `src/categories/engelska/words.ts` |
 | **Geografi:** svenska landsnamn, världsdel och nivå (1 = Lätt, 2 = Medel, 3 = Svår) | `src/categories/geografi/countries.ts` |
 | **Geografi:** grupper av flaggor som liknar varandra | `src/categories/geografi/flags.ts` |
+| **Historia:** frågor, svar, "Visste du?" och händelser på tidslinjen (en fil per årskurs) | `src/categories/historia/content/` |
+| **Historia:** teckningarna (runsten, vikingaskepp …) | `src/categories/historia/art/` (listan i `index.ts`) |
 | Antal frågor per runda | ⚙️ på startskärmen (3, 5, 10, 15 eller 20, sparas per profil). Valen och standardvärdet finns i `src/game/constants.ts` |
 | Bilderna man kan välja till sin profil | `src/game/avatars.ts` |
 | Klistermärken och fotbollsspelare | `src/game/stickers.ts` |
@@ -175,7 +183,8 @@ testerna och följer inte med i appen.
 
 Varje kategori är en egen mapp under `src/categories/` som bestämmer vad man väljer
 innan man spelar (`Setup`) och hur en runda ser ut (`Play`). Stjärnor, konfetti,
-applåder och albumet är gemensamma – använd `useRoundFlow` i `src/game/` för rundan.
+applåder och albumet är gemensamma – använd `useRoundFlow` och `keyboard.ts` i `src/game/` och
+`RoundHeader` i `src/components/` för rundan.
 Lägg sedan till kategorin i `src/categories/index.ts`.
 
 ## Kartdata
@@ -234,6 +243,9 @@ npm test
   (har en nivå för få länder fylls rundan på från närmaste nivå). Varje land har en landskod med en
   flaggbild, svarsalternativen är fyra olika länder från samma världsdel, och på Svår är felalternativen
   liknande flaggor när sådana finns.
+- **Historia:** varje fråga har fyra olika svar, svaret står inte i frågan och är inte nästan alltid det
+  längsta, alla ord är rättstavade, och sakerna på en tidslinje ligger så långt ifrån varandra att
+  ordningen alltid är tydlig.
 
 ## Idéer för nästa steg
 

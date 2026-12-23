@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { Header } from '../../components/Header'
 import { Progress } from '../../components/Progress'
+import { RoundHeader } from '../../components/RoundHeader'
 import { useGameSettings } from '../../game/gameSettings'
 import { randomOf } from '../../game/random'
 import { useRoundFlow } from '../../game/useRoundFlow'
@@ -65,16 +65,10 @@ export function HomeworkRound({ settings, onFinish, onQuit }: Props) {
 
   return (
     <div className="screen round">
-      <Header
-        onBack={() => {
-          if (window.confirm('Vill du avsluta rundan?')) onQuit()
-        }}
-        backIcon="✕"
-        backLabel="Avsluta rundan"
-      >
+      <RoundHeader onQuit={onQuit}>
         <span className="chip">📝 Läxglosor</span>
         <span className="chip">{DIRECTION_ICON[settings.direction]}</span>
-      </Header>
+      </RoundHeader>
       <Progress marks={flow.marks} index={index} />
 
       <div className={`card gloss-card phase-${phase}`} key={`${index}-${attempts}`}>

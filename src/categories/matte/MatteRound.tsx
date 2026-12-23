@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from 'react'
-import { Header } from '../../components/Header'
+import { useState } from 'react'
 import { Progress } from '../../components/Progress'
+import { RoundHeader } from '../../components/RoundHeader'
 import { useGameSettings } from '../../game/gameSettings'
+import { choiceKey, nextKey, useKeyDown } from '../../game/keyboard'
 import { sounds } from '../../game/sound'
 import { useRoundFlow, type RoundFlow } from '../../game/useRoundFlow'
 import { fmt, makeChoices, shuffle } from './generator'
@@ -55,17 +56,11 @@ function ArithmeticRound({ settings, onFinish, onQuit }: Props<{ grade: Grade; l
 
   return (
     <div className="screen round">
-      <Header
-        onBack={() => {
-          if (window.confirm('Vill du avsluta rundan?')) onQuit()
-        }}
-        backIcon="✕"
-        backLabel="Avsluta rundan"
-      >
+      <RoundHeader onQuit={onQuit}>
         <span className="chip">Åk {grade}</span>
         <span className="chip">{OP_INFO[op].icon}</span>
         <span className="chip">{LEVEL_STYLE[level].label}</span>
-      </Header>
+      </RoundHeader>
       <Progress marks={flow.marks} index={flow.index} />
       {/* Ny nyckel per fråga ⇒ inmatning, 50/50 m.m. nollställs automatiskt. */}
       <MathQuestion key={flow.index} flow={flow} isEasy={isEasy} />
@@ -118,33 +113,18 @@ function MathQuestion({ flow, isEasy }: { flow: RoundFlow<Item>; isEasy: boolean
   }
 
   // Tangentbord på datorn: siffror, Backspace, Enter (och 1–4 på Lätt).
-  const keyHandler = useRef<(e: KeyboardEvent) => void>(() => {})
-  const handleKey = (e: KeyboardEvent) => {
-    if (phase === 'reveal' && (e.key === 'Enter' || e.key === ' ')) {
-      e.preventDefault()
-      flow.advance()
-      return
-    }
+  useKeyDown((e) => {
+    if (nextKey(e, phase === 'reveal', flow.advance)) return
     if (isEasy) {
-      const n = Number(e.key)
-      if (n >= 1 && n <= item.choices.length) {
-        const choice = item.choices[n - 1]
-        if (!removed.includes(choice)) submit(choice)
-      }
+      choiceKey(e, item.choices, (c) => {
+        if (!removed.includes(c)) submit(c)
+      })
       return
     }
     if (/^\d$/.test(e.key)) typeDigit(e.key)
     else if (e.key === 'Backspace') backspace()
     else if (e.key === 'Enter') ok()
-  }
-  useEffect(() => {
-    keyHandler.current = handleKey
   })
-  useEffect(() => {
-    const listener = (e: KeyboardEvent) => keyHandler.current(e)
-    window.addEventListener('keydown', listener)
-    return () => window.removeEventListener('keydown', listener)
-  }, [])
 
   const [before, after] = problem.question.split('?')
   const slot = done ? fmt(problem.answer) : isEasy ? '?' : input || '?'

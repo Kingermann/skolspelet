@@ -22,9 +22,11 @@ interface Options<T> {
   makeItems: () => T[]
   /** Anropas när rundan är slut: antal rätt på första försöket, antal frågor, och hur det gick på varje fråga. */
   onFinish: (firstTryCorrect: number, total: number, marks: Mark[], items: T[]) => void
+  /** false = man trycker själv på Nästa även efter rätt svar (när det finns något att läsa). */
+  autoAdvance?: boolean
 }
 
-export function useRoundFlow<T>({ makeItems, onFinish }: Options<T>) {
+export function useRoundFlow<T>({ makeItems, onFinish, autoAdvance = true }: Options<T>) {
   const [items] = useState<T[]>(makeItems)
   const [index, setIndex] = useState(0)
   const [attempts, setAttempts] = useState(0)
@@ -80,7 +82,7 @@ export function useRoundFlow<T>({ makeItems, onFinish }: Options<T>) {
 
   // Rätt svar ⇒ gå vidare automatiskt efter en liten stund.
   useEffect(() => {
-    if (phase !== 'correct') return
+    if (phase !== 'correct' || !autoAdvance) return
     const t = setTimeout(advance, CELEBRATION_MS)
     return () => clearTimeout(t)
   })

@@ -1,5 +1,5 @@
 /**
- * Uppläsning med webbläsarens inbyggda talsyntes. Används för att höra hur engelska ord uttalas.
+ * Uppläsning med webbläsarens inbyggda talsyntes. Används för engelska ord och för frågorna i Historia.
  *
  * Integritet: vissa röster (t.ex. Chromes "Google …"-röster, `localService: false`) skickar
  * texten till en server för att läsa upp den. Med läxglosor är det text barnen skrivit själva,
@@ -38,4 +38,14 @@ export function speak(text: string, lang = 'en-GB') {
   utterance.voice = voice
   utterance.rate = 0.85
   synth.speak(utterance)
+}
+
+/** Finns det en röst för språket på enheten? Annars är det ingen idé att visa 🔊. */
+export function hasLocalVoice(lang: string): boolean {
+  return canSpeak() && pickVoice(window.speechSynthesis.getVoices(), lang) !== undefined
+}
+
+/** Tystar uppläsningen, t.ex. när man går till nästa fråga. */
+export function stopSpeaking() {
+  if (canSpeak()) window.speechSynthesis.cancel()
 }

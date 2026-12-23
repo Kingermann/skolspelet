@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
-import { Header } from '../../components/Header'
 import { Progress } from '../../components/Progress'
+import { RoundHeader } from '../../components/RoundHeader'
 import { useGameSettings } from '../../game/gameSettings'
+import { nextKey, useKeyDown } from '../../game/keyboard'
 import { LEVEL_STYLE, type Level } from '../../game/levels'
 import { useRoundFlow } from '../../game/useRoundFlow'
 import { CONTINENTS } from './countries'
@@ -9,7 +10,6 @@ import { buildContinentMap, loadTopology, type ContinentMap, type MapShape } fro
 import { pickRoundCountries } from './round'
 import type { GeoSettings } from './settings'
 import { WorldMap } from './WorldMap'
-
 
 interface Props {
   settings: GeoSettings
@@ -32,7 +32,12 @@ export function MapRound({ settings, onFinish, onQuit }: Props) {
     }
   }, [settings.continent])
 
-  const header = <RoundHeader settings={settings} onQuit={onQuit} />
+  const header = (
+    <RoundHeader onQuit={onQuit}>
+      <span className="chip">🗺️ {CONTINENTS[settings.continent].name}</span>
+      <span className="chip">{LEVEL_STYLE[settings.level].label}</span>
+    </RoundHeader>
+  )
   if (!map) {
     return (
       <div className="screen round">
@@ -42,22 +47,6 @@ export function MapRound({ settings, onFinish, onQuit }: Props) {
     )
   }
   return <MapGame map={map} level={settings.level} header={header} onFinish={onFinish} />
-}
-
-function RoundHeader({ settings, onQuit }: { settings: GeoSettings; onQuit: () => void }) {
-  const info = CONTINENTS[settings.continent]
-  return (
-    <Header
-      onBack={() => {
-        if (window.confirm('Vill du avsluta rundan?')) onQuit()
-      }}
-      backIcon="✕"
-      backLabel="Avsluta rundan"
-    >
-      <span className="chip">🗺️ {info.name}</span>
-      <span className="chip">{LEVEL_STYLE[settings.level].label}</span>
-    </Header>
-  )
 }
 
 interface GameProps {
@@ -92,16 +81,8 @@ function MapGame({ map, level, header, onFinish }: GameProps) {
   }
 
   // Enter/mellanslag = "Nästa" efter att svaret visats (på datorn).
-  useEffect(() => {
-    if (flow.phase !== 'reveal') return
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault()
-        flow.advance()
-      }
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
+  useKeyDown((e) => {
+    nextKey(e, flow.phase === 'reveal', flow.advance)
   })
 
   return (

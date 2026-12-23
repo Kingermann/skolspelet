@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from 'react'
-import { Header } from '../../../components/Header'
+import { useState } from 'react'
 import { Progress } from '../../../components/Progress'
+import { RoundHeader } from '../../../components/RoundHeader'
 import { useGameSettings } from '../../../game/gameSettings'
+import { choiceKey, nextKey, useKeyDown } from '../../../game/keyboard'
 import { LEVEL_STYLE } from '../../../game/levels'
 import { sounds } from '../../../game/sound'
 import { useRoundFlow, type RoundFlow } from '../../../game/useRoundFlow'
@@ -28,17 +29,11 @@ export function TopicRound({ grade, level, topic, onFinish, onQuit }: Props) {
   const flow = useRoundFlow<Task>({ makeItems: () => generateTopicRound(grade, level, topic, roundLength), onFinish })
   return (
     <div className="screen round">
-      <Header
-        onBack={() => {
-          if (window.confirm('Vill du avsluta rundan?')) onQuit()
-        }}
-        backIcon="✕"
-        backLabel="Avsluta rundan"
-      >
+      <RoundHeader onQuit={onQuit}>
         <span className="chip">Åk {grade}</span>
         <span className="chip">{TOPIC_INFO[topic].icon}</span>
         <span className="chip">{LEVEL_STYLE[level].label}</span>
-      </Header>
+      </RoundHeader>
       <Progress marks={flow.marks} index={flow.index} />
       {/* Ny nyckel per fråga ⇒ inmatning m.m. nollställs. */}
       <TopicQuestion key={flow.index} flow={flow} />
@@ -116,16 +111,10 @@ function TopicQuestion({ flow }: { flow: RoundFlow<Task> }) {
   }
 
   // Tangentbord på datorn.
-  const keyHandler = useRef<(e: KeyboardEvent) => void>(() => {})
-  const handleKey = (e: KeyboardEvent) => {
-    if (phase === 'reveal' && (e.key === 'Enter' || e.key === ' ')) {
-      e.preventDefault()
-      flow.advance()
-      return
-    }
+  useKeyDown((e) => {
+    if (nextKey(e, phase === 'reveal', flow.advance)) return
     if (choices) {
-      const n = Number(e.key)
-      if (n >= 1 && n <= choices.length) choose(choices[n - 1].label)
+      choiceKey(e, choices, (c) => choose(c.label))
       return
     }
     if (/^\d$/.test(e.key)) type(e.key)
@@ -135,15 +124,7 @@ function TopicQuestion({ flow }: { flow: RoundFlow<Task> }) {
       setPart(1)
     } else if (e.key === 'Backspace') backspace()
     else if (e.key === 'Enter') submit()
-  }
-  useEffect(() => {
-    keyHandler.current = handleKey
   })
-  useEffect(() => {
-    const listener = (e: KeyboardEvent) => keyHandler.current(e)
-    window.addEventListener('keydown', listener)
-    return () => window.removeEventListener('keydown', listener)
-  }, [])
 
   const slot = <AnswerSlot task={task} typed={typed} part={part} done={done} onPart={setPart} />
   const inline = task.text?.includes('?')

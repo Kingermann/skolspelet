@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from 'react'
-import { Header } from '../../components/Header'
+import { useState } from 'react'
 import { Progress } from '../../components/Progress'
+import { RoundHeader } from '../../components/RoundHeader'
 import { useGameSettings } from '../../game/gameSettings'
 import type { Grade } from '../../game/grades'
+import { choiceKey, nextKey, useKeyDown } from '../../game/keyboard'
 import { LEVEL_STYLE, type Level } from '../../game/levels'
 import { randomOf } from '../../game/random'
 import { canSpeak, speak } from '../../game/speech'
@@ -46,17 +47,11 @@ export function GlossRound({ settings, onFinish, onQuit }: Props) {
 
   return (
     <div className="screen round">
-      <Header
-        onBack={() => {
-          if (window.confirm('Vill du avsluta rundan?')) onQuit()
-        }}
-        backIcon="✕"
-        backLabel="Avsluta rundan"
-      >
+      <RoundHeader onQuit={onQuit}>
         <span className="chip">Åk {grade}</span>
         <span className="chip">{DIRECTION_ICON[direction]}</span>
         <span className="chip">{LEVEL_STYLE[level].label}</span>
-      </Header>
+      </RoundHeader>
       <Progress marks={flow.marks} index={flow.index} />
       <GlossQuestionView key={flow.index} flow={flow} />
     </div>
@@ -81,24 +76,9 @@ function GlossQuestionView({ flow }: { flow: RoundFlow<GlossQuestion> }) {
   }
 
   // Tangentbord på datorn: 1–4 väljer alternativ, Enter = Nästa.
-  const keyHandler = useRef<(e: KeyboardEvent) => void>(() => {})
-  const handleKey = (e: KeyboardEvent) => {
-    if (phase === 'reveal' && (e.key === 'Enter' || e.key === ' ')) {
-      e.preventDefault()
-      flow.advance()
-      return
-    }
-    const n = Number(e.key)
-    if (n >= 1 && n <= options.length) choose(options[n - 1])
-  }
-  useEffect(() => {
-    keyHandler.current = handleKey
+  useKeyDown((e) => {
+    if (!nextKey(e, phase === 'reveal', flow.advance)) choiceKey(e, options, choose)
   })
-  useEffect(() => {
-    const listener = (e: KeyboardEvent) => keyHandler.current(e)
-    window.addEventListener('keydown', listener)
-    return () => window.removeEventListener('keydown', listener)
-  }, [])
 
   return (
     <>
