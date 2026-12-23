@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { celebrateAlbum, celebrateCard } from '../game/celebrate'
 import { sounds } from '../game/sound'
 import type { Sticker } from '../game/stickers'
+import { THING_GROUPS } from '../game/things'
 import { StickerView } from './StickerView'
 import { tap } from './tap'
 
@@ -22,6 +23,7 @@ type Step = { name: 'trophy' } | { name: 'pack' } | { name: 'card'; index: numbe
 function newCardTitle(s: Sticker): string {
   if (s.kind === 'player') return 'Nytt fotbollskort!'
   if (s.kind === 'character') return 'Ny seriefigur!'
+  if (s.kind === 'thing') return THING_GROUPS[s.group].newLabel
   if (s.kind === 'bonus') return 'Hemligt bonuskort!'
   return s.kind === 'animal' ? 'Nytt djurkort!' : 'Nytt klistermärke!'
 }
@@ -140,14 +142,17 @@ export function UnlockCelebration({ name, completed, next, pack, onAlbum, onClos
 function PackCard({ sticker, number, total, onNext }: { sticker: Sticker; number: number; total: number; onNext: () => void }) {
   const [shown, setShown] = useState(false)
 
+  const isSupercar = sticker.kind === 'thing' && sticker.group === 'supercar'
+
   useEffect(() => {
     const t = setTimeout(() => {
       setShown(true)
-      sounds.cardReveal()
+      if (isSupercar) sounds.engine()
+      else sounds.cardReveal()
       celebrateCard()
     }, 700)
     return () => clearTimeout(t)
-  }, [])
+  }, [isSupercar])
 
   return (
     <div className="unlock-step">

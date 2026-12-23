@@ -87,7 +87,9 @@ Efter en runda med minst **7 av 10 rätt på första försöket** (70 %, avrunda
 blir det stor fest: en pokal med barnets namn, fyrverkeri och ett **startpaket** med tre kort ur
 **album 2** (seriefigurer, vilda djur, fordon och sport). Inget av det man redan har samlat försvinner.
 Varje fullt album ger en 🏆 bredvid namnet, och i albumet finns knappen **Se firandet igen**.
-Har man samlat precis allt som finns står det på resultatskärmen – då är det dags för album 3!
+När album 2 är fullt väntar **album 3**: superbilar (med guldram och motorljud), bilar, drickor, glass
+och godis, dinosaurier och coola maskiner – 72 kort med fakta på baksidan.
+Har man samlat precis allt som finns står det på resultatskärmen – då är det dags för album 4!
 
 Ungefär var sjätte runda kan man i stället få ett **hemligt bonuskort**: kompisar i karate-,
 jujutsu- och gymnastikdräkt. Bonuskorten räknas inte in i albumen, och fliken **🎁 Bonus** i albumet
@@ -131,13 +133,15 @@ Högst 50 glosor och 40 tecken per ord. Regler och gränser finns i
 | Seriefigurer i album 2 (Sonic, Disney, Marvel, DC, Stitch, KPop Demon Hunters): fakta, symbol, färg och egen teckning (`image`) | `src/game/characters.ts` |
 | Seriefigurernas tecknade bilder (en per figur – något figuren är känd för, aldrig figuren själv) | `src/components/art/` (listan i `index.ts`) |
 | Djurkort: vilka djur, fakta på baksidan och bilderna (en bild per djur i `public/animals/`) | `src/game/animals.ts` |
+| Korten i album 3 (superbilar, bilar, drickor, glass och godis, dinosaurier, maskiner): namn, märke, färg och fakta | en fil per sort i `src/game/things/` |
+| Teckningarna i album 3 (egna bilder – aldrig logotyper eller foton, spelet är publikt) | `src/components/art/things/` (listan i `index.ts`) |
 | Upplåsningsfesten (texter, startpaketets storlek `STARTER_PACK_SIZE`, fanfaren `albumComplete`, guldkonfettin) | `src/components/UnlockCelebration.tsx`, `src/game/stickers.ts`, `src/game/sound.ts`, `src/game/celebrate.ts` |
 | Hemliga bonuskort: vilka barn, dräkt (karate/jujutsu/gymnastik), bältets färger, grad, "Kul att veta" och hur ofta de kommer (`BONUS_CHANCE`) | `src/game/bonus.ts` (dräkterna ritas i `src/components/Outfits.tsx`) |
 | Hur många rätt som krävs för ett nytt kort (`CARD_SHARE`, 0.7 = 7 av 10) | `src/game/constants.ts` |
 | Vilka album som finns och vad som ingår i varje (`ALBUMS`). Album 2 låses upp när album 1 är fullt. Lägg nya klistermärken i det senaste albumet, inte i ett som barnen redan har fyllt | `src/game/stickers.ts` |
 | Fakta på fotbollskortens baksida (klubb, landskamper, mål, "Kul att veta") och datumet på stämpeln (`STATS_DATE`) | `src/game/stickers.ts` |
 | Hur mycket konfetti det blir | `src/game/celebrate.ts` |
-| Ljuden (pling, applåder, fanfar) | `src/game/sound.ts` |
+| Ljuden (pling, applåder, fanfar, superbilens motor `engine`) | `src/game/sound.ts` |
 | Färger och utseende | `src/index.css` (överst finns alla färger) |
 
 ### Egen bild på en fotbollsspelare

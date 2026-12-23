@@ -3,18 +3,26 @@ import { cardTarget, earnsCard, starsFor } from '../game/constants'
 import { celebrateCard, celebrateRound } from '../game/celebrate'
 import { sounds } from '../game/sound'
 import type { RoundRewards, Sticker } from '../game/stickers'
+import { THING_GROUPS } from '../game/things'
 import { Header } from './Header'
 import { StickerView } from './StickerView'
 import { UnlockCelebration } from './UnlockCelebration'
 
 const TITLES = { 1: 'Bra kämpat! 💪', 2: 'Bra jobbat! 😊', 3: 'Fantastiskt! 🤩' }
 
-const NEW_LABEL: Record<Sticker['kind'], string> = {
+const NEW_LABEL: Record<Exclude<Sticker['kind'], 'thing'>, string> = {
   player: 'Nytt fotbollskort! ⚽',
   animal: 'Nytt djurkort! 🐾',
   emoji: 'Nytt klistermärke!',
   bonus: '🎁 Hemligt bonuskort!',
   character: 'Ny seriefigur! 🦸',
+}
+
+/** Sakkorten i album 3 har en egen text per sort ("Ny dricka! 🥤"). */
+function newLabel(s: Sticker): string {
+  if (s.kind !== 'thing') return NEW_LABEL[s.kind]
+  const group = THING_GROUPS[s.group]
+  return `${group.newLabel} ${group.icon}`
 }
 
 interface Props {
@@ -39,6 +47,7 @@ export function Result({ firstTryCorrect, total, sticker, unlock, firstBonus, na
   const stars = starsFor(firstTryCorrect, total)
   const hasSticker = sticker !== null
   const isBonus = sticker?.kind === 'bonus'
+  const isSupercar = sticker?.kind === 'thing' && sticker.group === 'supercar'
   const [partyOpen, setPartyOpen] = useState(false)
 
   // Festen kommer när man har hunnit se stjärnorna (och klistermärket, om det blev något).
@@ -57,13 +66,18 @@ export function Result({ firstTryCorrect, total, sticker, unlock, firstBonus, na
           sounds.bonus()
           celebrateCard()
         }
-      : sounds.sticker
+      : isSupercar
+        ? () => {
+            sounds.engine()
+            celebrateCard()
+          }
+        : sounds.sticker
     const t = hasSticker ? setTimeout(reveal, 1600) : undefined
     return () => {
       clearTimeout(t)
       stopFireworks()
     }
-  }, [stars, hasSticker, isBonus])
+  }, [stars, hasSticker, isBonus, isSupercar])
 
   return (
     <div className="screen">
@@ -92,7 +106,7 @@ export function Result({ firstTryCorrect, total, sticker, unlock, firstBonus, na
         )}
         {sticker ? (
           <div className={`new-sticker ${isBonus ? 'new-sticker-surprise' : ''}`}>
-            <span className="new-sticker-label">{NEW_LABEL[sticker.kind]}</span>
+            <span className="new-sticker-label">{newLabel(sticker)}</span>
             {firstBonus && <span className="new-sticker-hint">Du har hittat en hemlig bonusflik i albumet!</span>}
             <button className={`new-sticker-btn new-sticker-${sticker.kind}`} onClick={onAlbum} aria-label="Visa albumet">
               <StickerView sticker={sticker} />

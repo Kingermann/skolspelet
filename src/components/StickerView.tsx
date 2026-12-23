@@ -7,6 +7,8 @@ import { WORLDS, type CharacterSticker } from '../game/characters'
 import { hasCharacterArt } from './art'
 import { CharacterArt } from './CharacterArt'
 import { OutfitView } from './Outfits'
+import { THING_GROUPS, type ThingSticker } from '../game/things'
+import { THING_ART } from './art/things'
 import { shirtLabel, STATS_DATE, type CardSticker, type PlayerSticker, type Sticker } from '../game/stickers'
 
 /** En enkel fotbollströja sedd bakifrån: text över axlarna och nummer, som på en riktig rygg. */
@@ -244,12 +246,48 @@ function CharacterCardBack({ card }: { card: CharacterSticker }) {
   )
 }
 
-/** Visar ett klistermärke: en emoji eller ett kort (fotboll, djur, seriefigur, bonus). */
+/** Framsidan på ett sakkort (album 3): teckningen mot en bakgrund efter sorten, märket överst och namnet under. */
+function ThingCard({ card }: { card: ThingSticker }) {
+  const Art = THING_ART[card.id]
+  return (
+    <div className={`thing-card thing-${card.group}`}>
+      <span className="thing-top">
+        <span aria-hidden>{card.flag ?? THING_GROUPS[card.group].icon}</span>
+        {card.brand && <span className="thing-brand">{card.brand}</span>}
+      </span>
+      <svg className="thing-art" viewBox="0 0 100 100" aria-hidden>
+        <Art />
+      </svg>
+      <span className="player-name">{card.name}</span>
+      {card.group === 'supercar' && <span className="thing-shine" aria-hidden />}
+    </div>
+  )
+}
+
+/** Baksidan på ett sakkort. */
+function ThingCardBack({ card }: { card: ThingSticker }) {
+  const group = THING_GROUPS[card.group]
+  return (
+    <div className="player-back thing-back" style={{ ['--shirt' as string]: card.color, ['--shirt-ink' as string]: '#ffffff' }}>
+      <CardBack
+        big={card.icon ?? group.icon}
+        name={card.name}
+        sub={[card.flag, card.brand ?? group.name].filter(Boolean).join(' ')}
+        rows={Object.entries(card.facts)}
+        funFact={card.funFacts}
+        footRight={`${group.icon} Skolspelet`}
+      />
+    </div>
+  )
+}
+
+/** Visar ett klistermärke: en emoji eller ett kort (fotboll, djur, seriefigur, sak, bonus). */
 export function StickerView({ sticker }: { sticker: Sticker }) {
   if (sticker.kind === 'player') return <PlayerCard player={sticker} />
   if (sticker.kind === 'animal') return <AnimalCard animal={sticker} />
   if (sticker.kind === 'bonus') return <BonusCard card={sticker} />
   if (sticker.kind === 'character') return <CharacterCard card={sticker} />
+  if (sticker.kind === 'thing') return <ThingCard card={sticker} />
   return <span className="emoji-sticker">{sticker.emoji}</span>
 }
 
@@ -340,6 +378,7 @@ export function CardViewer({ card: shown, onClose }: { card: CardSticker; onClos
             {shown.kind === 'animal' && <AnimalCardBack animal={shown} />}
             {shown.kind === 'bonus' && <BonusCardBack card={shown} />}
             {shown.kind === 'character' && <CharacterCardBack card={shown} />}
+            {shown.kind === 'thing' && <ThingCardBack card={shown} />}
           </div>
         </div>
       </div>

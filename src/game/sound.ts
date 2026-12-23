@@ -135,4 +135,37 @@ export const sounds = {
     ;[1047, 1319, 1568, 2093].forEach((f, i) => tone(f, i * 0.07, 0.2, 'sine', 0.1))
     applause(1.6, 12)
   },
+  /** En superbil: motorn varvar upp genom tre växlar. */
+  engine: () => {
+    const a = audio()
+    if (!a) return
+    // [start, längd, från, till] i sekunder och hertz – varje rad är en växel.
+    const gears: [number, number, number, number][] = [
+      [0, 0.55, 55, 170],
+      [0.6, 0.6, 95, 230],
+      [1.25, 1.1, 130, 300],
+    ]
+    const filter = a.createBiquadFilter()
+    filter.type = 'lowpass'
+    filter.frequency.value = 1100
+    filter.connect(a.destination)
+    for (const [start, dur, from, to] of gears) {
+      // Två lätt ostämda toner och en oktav under ger ett morrande i stället för ett pip.
+      for (const [detune, type, volume] of [[1, 'sawtooth', 0.14], [1.015, 'sawtooth', 0.1], [0.5, 'square', 0.08]] as const) {
+        const t0 = a.currentTime + start
+        const osc = a.createOscillator()
+        const gain = a.createGain()
+        osc.type = type
+        osc.frequency.setValueAtTime(from * detune, t0)
+        osc.frequency.exponentialRampToValueAtTime(to * detune, t0 + dur)
+        gain.gain.setValueAtTime(0.0001, t0)
+        gain.gain.exponentialRampToValueAtTime(volume, t0 + 0.06)
+        gain.gain.setValueAtTime(volume, t0 + dur * 0.8)
+        gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur)
+        osc.connect(gain).connect(filter)
+        osc.start(t0)
+        osc.stop(t0 + dur + 0.05)
+      }
+    }
+  },
 }

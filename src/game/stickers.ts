@@ -10,6 +10,7 @@ import { ANIMALS_2, type AnimalSticker } from './animals'
 import { BONUS, BONUS_CHANCE, type BonusSticker } from './bonus'
 import { CHARACTERS_2, type CharacterSticker, type World } from './characters'
 import { randomOf, shuffle } from './random'
+import { THINGS_3, type ThingGroup, type ThingSticker } from './things'
 
 export interface EmojiSticker {
   kind: 'emoji'
@@ -66,10 +67,10 @@ export interface PlayerSticker {
 /** Det som står på tröjans rygg ovanför numret. */
 export const shirtLabel = (p: PlayerSticker) => (p.shirtText ?? p.country).toLocaleUpperCase('sv')
 
-export type Sticker = EmojiSticker | PlayerSticker | AnimalSticker | BonusSticker | CharacterSticker
+export type Sticker = EmojiSticker | PlayerSticker | AnimalSticker | BonusSticker | CharacterSticker | ThingSticker
 
 /** Klistermärken som är riktiga kort, med en baksida man kan vända fram. */
-export type CardSticker = PlayerSticker | AnimalSticker | BonusSticker | CharacterSticker
+export type CardSticker = PlayerSticker | AnimalSticker | BonusSticker | CharacterSticker | ThingSticker
 
 const SWEDEN = { flag: '🇸🇪', country: 'Sverige', shirt: '#fecc02', numberColor: '#006aa7' }
 const SPAIN = { flag: '🇪🇸', country: 'Spanien', shirt: '#c60b1e', numberColor: '#ffc400' }
@@ -255,6 +256,9 @@ export const EMOJI_STICKERS_2: EmojiSticker[] = [
 /** Seriefigurerna ur en värld (Sonic, Disney …) – en sektion i album 2. */
 const world = (w: World): CharacterSticker[] => CHARACTERS_2.filter((c) => c.world === w)
 
+/** Sakkorten av en viss sort (superbilar, drickor …) – en sektion i album 3. */
+const things = (g: ThingGroup): ThingSticker[] => THINGS_3.filter((t) => t.group === g)
+
 // ---------- Album ----------
 
 /**
@@ -296,6 +300,17 @@ export const ALBUMS: Album[] = [
       { title: '🎤 Stitch och Demon Hunters', stickers: [...world('stitch'), ...world('kdh')] },
       { title: '🐯 Vilda djur', stickers: ANIMALS_2 },
       { title: '🚒 Fordon och sport', stickers: EMOJI_STICKERS_2 },
+    ],
+  },
+  {
+    number: 3,
+    sections: [
+      { title: '🏎️ Superbilar', stickers: things('supercar') },
+      { title: '🚗 Bilar', stickers: things('car') },
+      { title: '🥤 Drickor', stickers: things('drink') },
+      { title: '🍦 Glass och godis', stickers: things('sweet') },
+      { title: '🦖 Dinosaurier', stickers: things('dino') },
+      { title: '✈️ Coola maskiner', stickers: things('machine') },
     ],
   },
 ]
