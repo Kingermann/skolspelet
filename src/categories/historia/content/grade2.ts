@@ -1,0 +1,85 @@
+import type { GradeContent } from '../types'
+
+/**
+ * Åk 2: människans ursprung och stenåldern (Lgr22 åk 1–3). Texterna är extra korta för den som just lärt sig läsa.
+ * På tidslinjen skrivs alla tider som "för … år sedan". `year` är räknat från år 2000: 14 000 år sedan = -12000.
+ */
+export const GRADE_2: GradeContent = {
+  title: 'Stenåldern',
+  // 2 000 år på alla nivåer: mer går inte, för bondestenåldern i Sverige varade bara i ungefär 2 300 år.
+  minGap: { latt: 2000, medel: 2000, svar: 2000 },
+  quiz: [
+    // ---------- Lätt ----------
+    { level: 'latt', pic: '🦕', q: 'När levde de stora dinosaurierna?', answer: 'Långt före människorna', wrong: ['På stenåldern', 'Strax efter stenåldern', 'På vikingatiden'], fact: 'De dog ut för 66 miljoner år sedan. Men fåglarna är släkt med dem!' },
+    { level: 'latt', pic: '👣', q: 'I vilken världsdel levde de första människorna?', answer: 'Afrika', wrong: ['Europa', 'Australien', 'Sydamerika'], fact: 'Från Afrika vandrade människor sedan ut över hela jorden.' },
+    { level: 'latt', pic: 'flintyxa', q: 'Vad kunde yxor vara gjorda av på stenåldern?', answer: 'Flinta', wrong: ['Järn', 'Plast', 'Stål'], fact: 'Flinta är en hård sten. Den får vassa kanter när man slår på den.' },
+    { level: 'latt', pic: '🗺️', q: 'Vad täckte hela Sverige för 20 000 år sedan?', answer: 'Tjock is', wrong: ['Tät skog', 'Het öken', 'Höga hus'], fact: 'Isen var som mest ungefär 3 kilometer tjock.' },
+    { level: 'latt', pic: 'jagarhydda', q: 'Vad kunde jägarna på stenåldern bo i?', answer: 'Hyddor', wrong: ['Slott', 'Höghus', 'Husvagnar'], fact: 'En hydda kunde byggas av smala stammar och täckas med skinn.' },
+    { level: 'latt', pic: '🥶', q: 'Vad gjorde man varma kläder av på stenåldern?', answer: 'Skinn från djur', wrong: ['Jeanstyg', 'Nylon och plast', 'Gummi'], fact: 'Skinnet skrapades rent med redskap av sten. Pälsen höll värmen.' },
+    { level: 'latt', pic: '🌙', q: 'Vad gav värme och ljus på stenåldern?', answer: 'Elden', wrong: ['Glödlampan', 'Ficklampan', 'Elementet'], fact: 'Över elden kunde man också laga mat.' },
+    { level: 'latt', pic: '🍽️', q: 'Hur fick jägarna på stenåldern tag i mat?', answer: 'De jagade och fiskade', wrong: ['De köpte den i en affär', 'De odlade potatis', 'De födde upp höns'], fact: 'De plockade också bär och nötter.' },
+    { level: 'latt', pic: '🏕️', q: 'Vilket djur blev människans första husdjur?', answer: 'Hunden', wrong: ['Katten', 'Hästen', 'Kaninen'], fact: 'Hunden kommer från vargen. Den kunde hjälpa till på jakten.' },
+    { level: 'latt', pic: '⛏️', q: 'Vem gräver fram gamla saker från stenåldern?', answer: 'En arkeolog', wrong: ['En astronaut', 'En tandläkare', 'En pilot'], fact: 'Arkeologen gräver försiktigt, ibland med en liten pensel.' },
+    { level: 'latt', pic: '🧑‍🌾', q: 'Vad var nytt på bondestenåldern?', answer: 'Man odlade mat', wrong: ['Man körde traktor', 'Man åkte tåg', 'Man fick elektricitet'], fact: 'De första bönderna i Sverige odlade bland annat vete och korn.' },
+    { level: 'latt', pic: '🎨', q: 'Var har man hittat målningar från stenåldern?', answer: 'I grottor', wrong: ['I kyrkor', 'I slott', 'På gamla tåg'], fact: 'Där finns bilder av hästar, lejon och mammutar.' },
+    { level: 'latt', pic: '🥣', q: 'Vilka djur hade bönderna i Sverige på stenåldern?', answer: 'Kor', wrong: ['Kameler', 'Kängurur', 'Elefanter'], fact: 'De hade också får, getter och grisar.' },
+    { level: 'latt', pic: '❄️', q: 'Vilket hårigt djur med långa betar levde under istiden?', answer: 'Mammuten', wrong: ['Giraffen', 'Zebran', 'Björnen'], fact: 'Mammuten var släkt med elefanten. Nu är den utdöd.' },
+    { level: 'latt', pic: '🪨', q: 'Vad byggde bönderna av stora stenblock på stenåldern?', answer: 'Gravar', wrong: ['Skolor', 'Båtar', 'Affärer'], fact: 'Några av dem står kvar än i dag, efter mer än 5 000 år!' },
+    { level: 'latt', pic: '⏳', q: 'Vad fanns inte på stenåldern?', answer: 'Bilar', wrong: ['Hundar', 'Yxor', 'Båtar'], fact: 'Man gick till fots eller paddlade.' },
+
+    // ---------- Medel ----------
+    { level: 'medel', pic: '🦌', q: 'Var i Sverige levde de första människorna?', answer: 'Skåne', wrong: ['Lappland', 'Dalarna', 'Jämtland'], fact: 'Isen smälte först i söder. Jägare följde efter renarna dit.' },
+    { level: 'medel', pic: '👣', q: 'När kom de första människorna till Sverige?', answer: 'För 14 000 år sedan', wrong: ['För 100 år sedan', 'För 1 000 år sedan', 'För 2 miljoner år sedan'], fact: 'De kom när isen hade börjat smälta.' },
+    { level: 'medel', pic: '🥶', q: 'Vad kallas den stora isen som låg över Norden?', answer: 'Inlandsisen', wrong: ['Drivisen', 'Packisen', 'Nyisen'], fact: 'En inlandsis ligger på land. På Grönland finns en än i dag.' },
+    { level: 'medel', pic: 'jagarhydda', q: 'Varför flyttade jägarna runt?', answer: 'De följde maten', wrong: ['De sökte efter järn', 'De var rädda för hundar', 'De skulle till skolan'], fact: 'På en plats fanns det gott om fisk, på en annan nötter eller säl.' },
+    { level: 'medel', pic: '⏳', q: 'Vad kom direkt efter jägarstenåldern i Sverige?', answer: 'Bondestenåldern', wrong: ['Vikingatiden', 'Medeltiden', 'Järnåldern'], fact: 'Den började för ungefär 6 000 år sedan.' },
+    { level: 'medel', pic: 'stengrav', q: 'Vad kallas en grav av några få, stora stenblock?', answer: 'Dös', wrong: ['Borg', 'Brunn', 'Ugn'], fact: 'Överst på en dös ligger ett stort takblock.' },
+    { level: 'medel', pic: '🗺️', q: 'Var i Sverige finns flest gånggrifter, stora stengravar?', answer: 'I Västergötland', wrong: ['I Lappland', 'I Värmland', 'I Stockholm'], fact: 'De ligger på Falbygden. Där finns mer än 200 stycken!' },
+    { level: 'medel', pic: '🍲', q: 'Vad gjorde man krukor av på stenåldern?', answer: 'Lera', wrong: ['Glas', 'Järn', 'Papper'], fact: 'Leran brändes i eld så att den blev hård. Det kallas keramik.' },
+    { level: 'medel', pic: 'flintyxa', q: 'Hur fick bönderna sina stenyxor blanka och släta?', answer: 'De slipade dem', wrong: ['De målade dem', 'De kokade dem', 'De smorde in dem'], fact: 'Det tog lång tid, men yxan blev bättre att hugga med.' },
+    { level: 'medel', pic: '🦷', q: 'Vad använde man som lim på stenåldern?', answer: 'Beck från björk', wrong: ['Tapetklister', 'Smält plast', 'Genomskinlig tejp'], fact: 'Man har hittat bitar av beck med märken från barns tänder!' },
+    { level: 'medel', pic: '🐂', q: 'Vad heter en känd grotta med målningar i Frankrike?', answer: 'Lascaux', wrong: ['Paris', 'Marseille', 'Bordeaux'], fact: 'Fyra pojkar gick ner i grottan 1940 och fick se målningarna.' },
+    { level: 'medel', pic: '🐿️', q: 'Vilka nötter åt jägarna i Sverige?', answer: 'Hasselnötter', wrong: ['Jordnötter', 'Kokosnötter', 'Cashewnötter'], fact: 'Man har hittat gamla nötskal på platser där jägarna bodde.' },
+    { level: 'medel', pic: '🎣', q: 'Vad gjorde man fiskekrokar av på stenåldern?', answer: 'Ben', wrong: ['Plast', 'Stål', 'Glas'], fact: 'Man gjorde också harpuner av ben och horn.' },
+    { level: 'medel', pic: '🌲', q: 'Vad kallas en båt som är gjord av en enda trädstam?', answer: 'Stockbåt', wrong: ['Segelbåt', 'Ångbåt', 'Gummibåt'], fact: 'Stammen gröptes ur så att man kunde sitta i den.' },
+    { level: 'medel', pic: '🦴', q: 'Vilka levde i Europa före vår egen sorts människor?', answer: 'Neandertalarna', wrong: ['Vikingarna', 'Riddarna', 'Romarna'], fact: 'De var släkt med oss. De dog ut för omkring 40 000 år sedan.' },
+    { level: 'medel', pic: '⏭️', q: 'Vilken tid kom direkt efter stenåldern i Sverige?', answer: 'Bronsåldern', wrong: ['Järnåldern', 'Vikingatiden', 'Medeltiden'], fact: 'Då började man göra många saker av metallen brons.' },
+
+    // ---------- Svår ----------
+    { level: 'svar', pic: '🏡', q: 'Varför kunde bönderna bo kvar på samma plats?', answer: 'De odlade sin mat', wrong: ['Isen stängde in dem', 'Kungen bestämde det', 'Det fanns inga djur'], fact: 'Åkern måste skötas. Därför byggde bönderna hus som höll länge.' },
+    { level: 'svar', pic: '🧊', q: 'Varför bodde ingen i Sverige när isen var som störst?', answer: 'Det fanns ingen mat', wrong: ['Det var för varmt', 'Skogen var för tät', 'Dinosaurier levde där'], fact: 'Under isen kan inget växa. Då finns det inga djur att jaga heller.' },
+    { level: 'svar', pic: '🔍', q: 'Hur vet vi hur folk i Sverige levde på stenåldern?', answer: 'Man hittar saker i jorden', wrong: ['De skrev dagböcker', 'De tog fotografier', 'De ritade i tidningar'], fact: 'Ingen här kunde skriva på stenåldern. Sakerna får berätta i stället.' },
+    { level: 'svar', pic: '🧥', q: 'Varför hittar vi nästan inga kläder från stenåldern?', answer: 'De har ruttnat', wrong: ['De var gjorda av sten', 'Alla gick utan kläder', 'De såldes utomlands'], fact: 'Sten håller mycket längre. Därför hittar vi mest saker av sten.' },
+    { level: 'svar', pic: '🔎', q: 'Vad kan en sophög från stenåldern berätta?', answer: 'Vad folk åt', wrong: ['Vad folk hette', 'Vad folk drömde om', 'Vilka sånger folk sjöng'], fact: 'Där kan det ligga ben från djur, fiskben och skal.' },
+    { level: 'svar', pic: '💧', q: 'Vad hände med marken i Norden när isen smälte?', answer: 'Den höjde sig', wrong: ['Den blev öken', 'Den började brinna', 'Den blev till lava'], fact: 'Isen hade tryckt ner marken. I norr höjer den sig än i dag!' },
+    { level: 'svar', pic: 'flintyxa', q: 'Varför behövde bönderna bra yxor?', answer: 'De högg ner skog', wrong: ['De jagade dinosaurier', 'De byggde järnvägar', 'De grävde tunnlar i berg'], fact: 'Där träden hade stått kunde man odla och låta djuren beta.' },
+    { level: 'svar', pic: '🔁', q: 'Varför bytte många till sig flinta från Skåne?', answer: 'Den fanns inte överallt', wrong: ['Den gick att äta', 'Den var mjuk som lera', 'Den lyste i mörkret'], fact: 'Nära Malmö grävde man djupa gropar för att få tag i flinta.' },
+    { level: 'svar', pic: 'stengrav', q: 'Vad visar de stora gravarna av sten?', answer: 'Att många hjälptes åt', wrong: ['Att folk var jättar', 'Att man hade lyftkranar', 'Att järn var vanligt'], fact: 'Ett takblock kan väga flera ton. Det kan ingen lyfta ensam!' },
+    { level: 'svar', pic: '🚪', q: 'Varför hade en del stengravar en gång som ledde in?', answer: 'Fler skulle begravas där', wrong: ['Kor skulle sova där', 'Barn hade skola där', 'Folk skulle laga mat där'], fact: 'I en grav i Västergötland låg det fler än hundra människor.' },
+    { level: 'svar', pic: '🐾', q: 'Hur vet vi att hundar var viktiga för jägarna?', answer: 'Hundar fick egna gravar', wrong: ['Hundar finns på gamla mynt', 'Det står i en gammal bok', 'Det finns foton på dem'], fact: 'I Skateholm i Skåne har man hittat flera hundar i egna gravar.' },
+    { level: 'svar', pic: '🧬', q: 'Hur kom jordbruket till Sverige?', answer: 'Nya folk flyttade hit', wrong: ['Vikingar tog hit det', 'Munkar lärde ut det', 'En kung uppfann det'], fact: 'DNA visar att deras släkt kom från trakten där Turkiet ligger nu.' },
+    { level: 'svar', pic: '🌾', q: 'Var började människor odla allra först?', answer: 'I Mellanöstern', wrong: ['I Sverige', 'I Australien', 'På Grönland'], fact: 'Det var för ungefär 11 000 år sedan, långt före Sveriges bönder.' },
+    { level: 'svar', pic: '🖐️', q: 'Vad gjorde man färg av till målningar i grottor?', answer: 'Jord, sten och kol', wrong: ['Plast och olja', 'Bläck från pennor', 'Målarfärg på burk'], fact: 'Rött kom från en sorts jord. Svart kunde komma från träkol.' },
+    { level: 'svar', pic: '🦴', q: 'Varför trodde man först att Barumskvinnan var en man?', answer: 'Hon hade ett jaktvapen', wrong: ['Hon hade långt skägg', 'Hon hade en rustning', 'Hon var klädd som kung'], fact: 'Hon levde i Skåne för ungefär 9 000 år sedan.' },
+    { level: 'svar', pic: '🏺', q: 'Vad kunde bönderna göra med säd som blev över?', answer: 'Spara den till vintern', wrong: ['Köra bil på den', 'Sälja den på nätet', 'Skicka den med posten'], fact: 'Säden höll sig länge om den var torr. Man kunde ha den i krukor.' },
+  ],
+  timeline: [
+    { level: 'latt', pic: '🦕', text: 'De stora dinosaurierna dör ut', year: -66_000_000, when: 'för 66 miljoner år sedan' },
+    { level: 'latt', pic: '🪨', text: 'Någon gör vassa verktyg av sten', year: -2_600_000, when: 'för 2,6 miljoner år sedan' },
+    { level: 'latt', pic: '🌍', text: 'Vår sorts människor finns i Afrika', year: -298_000, when: 'för 300 000 år sedan' },
+    { level: 'latt', pic: '🦁', text: 'Någon målar lejon i en fransk grotta', year: -34_000, when: 'för 36 000 år sedan' },
+    { level: 'latt', pic: '🧊', text: 'Isen över Sverige är som störst', year: -18_000, when: 'för 20 000 år sedan' },
+    { level: 'latt', pic: '👣', text: 'De första människorna i Sverige', year: -12_000, when: 'för 14 000 år sedan' },
+    { level: 'latt', pic: '🌾', text: 'De första bönderna i Sverige', year: -4_000, when: 'för 6 000 år sedan' },
+    { level: 'latt', pic: '⏭️', text: 'Stenåldern tar slut i Sverige', year: -1_700, when: 'för 3 700 år sedan' },
+    { level: 'medel', pic: '🦴', text: 'Neandertalarna dör ut', year: -38_000, when: 'för 40 000 år sedan' },
+    { level: 'medel', pic: '🐐', text: 'Folk i Mellanöstern börjar odla', year: -9_000, when: 'för 11 000 år sedan' },
+    { level: 'medel', pic: '💧', text: 'Isen har smält bort från hela Sverige', year: -7_500, when: 'för 9 500 år sedan' },
+    { level: 'medel', pic: 'stengrav', text: 'Bönder i Sverige bygger gånggrifter', year: -3_300, when: 'för 5 300 år sedan' },
+    { level: 'svar', pic: '🔥', text: 'Eld används i en grotta i Afrika', year: -998_000, when: 'för 1 miljon år sedan' },
+    { level: 'svar', pic: '🧭', text: 'Vår sorts människor når Europa', year: -43_000, when: 'för 45 000 år sedan' },
+    { level: 'svar', pic: '🏹', text: 'Barumskvinnan begravs i Skåne', year: -7_000, when: 'för 9 000 år sedan' },
+    { level: 'svar', pic: '🐕', text: 'Hundar får egna gravar i Skåne', year: -5_000, when: 'för 7 000 år sedan' },
+    { level: 'svar', pic: '🎿', text: 'Någon åker skidor i Västerbotten', year: -3_200, when: 'för 5 200 år sedan' },
+  ],
+}

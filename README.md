@@ -39,7 +39,9 @@ fotbollskort och klistermärken!
 
   Lätt = stora och kända länder, Medel = lite mindre länder, Svår = små och kluriga länder.
   I flaggquizet blir felalternativen på Medel och Svår flaggor som liknar den rätta.
-- **🏰 Historia** – välj spelläge, årskurs och nivå. Just nu finns årskurs 4 (vikingar och medeltid).
+- **🏰 Historia** – välj spelläge, årskurs och nivå:
+  åk 1 förr och nu, åk 2 stenåldern, åk 3 bronsålder, järnålder och gudar, åk 4 vikingar och medeltid,
+  åk 5 Vasatid och stormaktstid, åk 6 1800-talet.
   - **❓ Quiz** – fyra svar. Efter varje fråga kommer "Visste du?", och man trycker själv på Nästa.
   - **⏳ Tidslinjen** – tryck på 3, 4 eller 5 saker i rätt ordning, äldst först.
 
@@ -133,8 +135,8 @@ Högst 50 glosor och 40 tecken per ord. Regler och gränser finns i
 | **Engelska:** glosor per årskurs och område, och förväxlingsord | `src/categories/engelska/words.ts` |
 | **Geografi:** svenska landsnamn, världsdel och nivå (1 = Lätt, 2 = Medel, 3 = Svår) | `src/categories/geografi/countries.ts` |
 | **Geografi:** grupper av flaggor som liknar varandra | `src/categories/geografi/flags.ts` |
-| **Historia:** frågor, svar, "Visste du?" och händelser på tidslinjen (en fil per årskurs) | `src/categories/historia/content/` |
-| **Historia:** teckningarna (runsten, vikingaskepp …) | `src/categories/historia/art/` (listan i `index.ts`) |
+| **Historia:** frågor, svar, "Visste du?" och händelser på tidslinjen (en fil per årskurs) | `gradeN.ts` i `src/categories/historia/content/` |
+| **Historia:** teckningarna (runsten, vikingaskepp …), en fil per årskurs | `src/categories/historia/art/` (listan i `index.ts`) |
 | Antal frågor per runda | ⚙️ på startskärmen (3, 5, 10, 15 eller 20, sparas per profil). Valen och standardvärdet finns i `src/game/constants.ts` |
 | Bilderna man kan välja till sin profil | `src/game/avatars.ts` |
 | Klistermärken och fotbollsspelare | `src/game/stickers.ts` |

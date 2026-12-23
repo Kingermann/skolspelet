@@ -83,7 +83,7 @@ håller allt state i `useState` och väljer skärm med en `Screen`-union
 | Svenska | `words.ts`, `misspell.ts`, `realWords.ts` | Felstavningar skapas med regler. Felstavningar som råkar bli riktiga ord spärras i `realWords.ts`. |
 | Engelska | `words.ts`, `quiz.ts`, `homework.ts` | Två lägen (`EngelskaPlay` väljer runda): spelets glosor (årskurs, riktning, nivå, fyra alternativ, förväxlingsord på Svår) och läxglosor (`HomeworkSetup`/`HomeworkRound`: egna glosor i profilen, man skriver svaret, inga nivåer, inget bästa resultat sparas). `SwedishLetters` = å ä ö-knappar under svenska rutor (engelskt tangentbord saknar dem); knapparna tar inte fokus från rutan. |
 | Geografi | `countries.ts`, `map.ts`, `WorldMap.tsx`, `flags.ts` | Kartspel (d3-geo/zoom + world-atlas) och flaggquiz (flag-icons). Nivå 1–3 per land. |
-| Historia | `content/gradeN.ts`, `round.ts`, `QuizRound.tsx`, `TimelineRound.tsx` | Två lägen (`settings.ts`): quiz och tidslinje. En innehållsfil per årskurs, registrerad i `content/index.ts` – saknas den visas inte årskursen. `minGap` = minsta antal år mellan saker i samma uppgift. `pic` är en emoji eller ett id i `art/index.ts`. Ord som saknas i ordlistan läggs i `gradeN.words.ts` efter kontroll. Fakta ska kollas mot källor; osäkra årtal skrivs "omkring". |
+| Historia | `content/gradeN.ts`, `round.ts`, `QuizRound.tsx`, `TimelineRound.tsx` | Två lägen (`settings.ts`): quiz och tidslinje. En innehållsfil och en teckningsfil per årskurs (48 frågor, 16–18 saker, 3–6 bilder), registrerade i `content/index.ts` och `art/index.ts`. Åk 1–2 har kortare textgränser (testas). Kolla att en ny fråga inte upprepar en annan årskurs. `minGap` = minsta antal år mellan saker i samma uppgift. `pic` är en emoji eller ett id i `art/index.ts`. Ord som saknas i ordlistan läggs i `gradeN.words.ts` efter kontroll. Fakta ska kollas mot källor; osäkra årtal skrivs "omkring". |
 
 ## Konventioner
 
@@ -119,11 +119,12 @@ håller allt state i `useState` och väljer skärm med en `Screen`-union
 Byggt 24–25 nov 2026: Matte → MVP med album → fotbollskort/konfetti → textuppgifter → kategorisystem
 + Geografi (karta) → nivåer → flaggquiz → inställning för antal frågor → säkerhet/CSP → GitHub Pages
 → Svenska (rättstavning) → Engelska (glosor) → hemskärmsikon → profiler och sparande → läxglosor i Engelska → säkerhet (talsyntes) → nya mattemoment:
-bråk, ekvationer, klockan, mönster, procent (26 nov) → album 2 med legender, djurkort och upplåsningsfest (28 nov) → hemliga bonuskort (29 nov) → seriefigurer i stället för legender i album 2, med tecknade bilder, och kort bara vid 7 av 10 rätt (29 nov) → album 3: superbilar, bilar, drickor, glass och godis, dinosaurier och maskiner, 72 kort (23 dec). Lgr22 anger bara stadier; fördelningen per årskurs är vårt förslag.
+bråk, ekvationer, klockan, mönster, procent (26 nov) → album 2 med legender, djurkort och upplåsningsfest (28 nov) → hemliga bonuskort (29 nov) → seriefigurer i stället för legender i album 2, med tecknade bilder, och kort bara vid 7 av 10 rätt (29 nov) → album 3: superbilar, bilar, drickor, glass och godis, dinosaurier och maskiner, 72 kort (23 dec) → Historia: quiz och tidslinje för åk 1–6 (23 dec). Lgr22 anger bara stadier; fördelningen per årskurs är vårt förslag.
 Layouten är mätt så att ✓ syns utan scroll på iPhone SE (667 px), iPhone 14 och iPad.
 
 Idéer för nästa steg (se även README):
 - Geografi: huvudstäder i Europa, Sveriges landskap, omvänt flaggquiz, "fyll hela kartan"
+- Historia: Sveriges kungar och drottningar, hemortens historia
 - Matte: decimaltal och negativa tal som egna moment, former, omkrets/area, enheter, medelvärde; textuppgifter för bråk och ekvationer
 - Uppläsning av frågor (talsyntesen finns redan i `src/game/speech.ts`)
 - Album 4: nya djur (insekter, fåglar, svenska djur), rymden, hundraser, världens byggnader; fler bonuskort
